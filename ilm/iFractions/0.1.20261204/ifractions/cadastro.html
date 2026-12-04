@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- LInE - Free Education, Private Data - http://www.usp.br/line -->
+
+<html lang="pt-br">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="iFractions Educational Game - Registration" />
+  <meta name="keywords" content="ifractions, fraction, game, private data, cadastro, registro" />
+  <link rel="shortcut icon" href="./assets/img/scene/flag.png">
+  <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./style/IFractions.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+  <title>iFrações - Cadastro</title>
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .register-main { flex: 1 0 auto; }
+    .register-footer { flex-shrink: 0; text-align: center; color: #90a4ae; font-size: .85rem; padding: 20px; }
+    .lang-bar a { color: #607d8b; text-decoration: none; margin: 0 4px; font-size: 16px; }
+    .lang-bar a.active, .lang-bar a:hover { color: #1565c0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-default">
+    <div class="container">
+      <div class="navbar-header">
+        <a class="navbar-brand" href="./welcome.html">iFrações</a>
+      </div>
+      <ul class="nav navbar-nav navbar-right lang-bar">
+        <li><a href="javascript:void(0)" onclick="switchLang('pt')" id="flag-pt"><span class="fi fi-br"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('en')" id="flag-en"><span class="fi fi-us"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('fr')" id="flag-fr"><span class="fi fi-fr"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('es')" id="flag-es"><span class="fi fi-es"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('it')" id="flag-it"><span class="fi fi-it"></span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container register-main">
+    <div class="row">
+      <div class="col-md-6 col-md-offset-3">
+
+        <div class="page-header text-center">
+          <h1><span class="glyphicon glyphicon-user"></span> iFrações</h1>
+          <p class="text-muted" data-i18n="login.subtitle">Sistema de Ensino de Frações</p>
+        </div>
+
+        <!-- Painel de cadastro -->
+        <div class="panel panel-primary">
+          <div class="panel-heading">
+            <h3 class="panel-title" data-i18n="register.title">Criar Conta</h3>
+          </div>
+          <div class="panel-body">
+
+            <form id="register-form" method="POST" action="./app/index.php/auth/register">
+
+              <!-- Nome completo -->
+              <div class="form-group">
+                <label for="full-name" data-i18n="register.name_label">Nome Completo</label>
+                <input type="text"
+                       class="form-control"
+                       id="full-name"
+                       name="full_name"
+                       data-i18n-ph="register.name_ph"
+                       placeholder="Digite seu nome completo"
+                       required>
+              </div>
+
+              <!-- E-mail -->
+              <div class="form-group">
+                <label for="email" data-i18n="register.email_label">E-mail</label>
+                <input type="email"
+                       class="form-control"
+                       id="email"
+                       name="email"
+                       data-i18n-ph="register.email_ph"
+                       placeholder="Digite seu e-mail"
+                       required>
+              </div>
+
+              <!-- Usuário -->
+              <div class="form-group">
+                <label for="username" data-i18n="register.user_label">Nome de Usuário</label>
+                <input type="text"
+                       class="form-control"
+                       id="username"
+                       name="username"
+                       data-i18n-ph="register.user_ph"
+                       placeholder="Escolha um nome de usuário"
+                       minlength="3"
+                       required>
+                <small class="form-text text-muted" data-i18n="register.user_hint">
+                  Mínimo de 3 caracteres (letras, números, ".", "_" ou "-")
+                </small>
+              </div>
+
+
+              <!-- Senha -->
+              <div class="form-group">
+                <label for="password" data-i18n="register.pwd_label">Senha</label>
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       data-i18n-ph="register.pwd_ph"
+                       placeholder="Mínimo 10 caracteres"
+                       minlength="10"
+                       required>
+                <small class="form-text text-muted" data-i18n="register.pwd_hint">
+                  A senha deve ter pelo menos 10 caracteres.
+                </small>
+              </div>
+
+              <!-- Confirmar senha -->
+              <div class="form-group">
+                <label for="confirm-password" data-i18n="register.confirm_label">Confirmar Senha</label>
+                <input type="password"
+                       class="form-control"
+                       id="confirm-password"
+                       name="confirm_password"
+                       data-i18n-ph="register.confirm_ph"
+                       placeholder="Repita a senha"
+                       minlength="10"
+                       required>
+              </div>
+
+              <!-- Regra de acesso: perfil não é escolhido pelo usuário -->
+              <div class="alert alert-info" style="font-size:13px">
+                <span class="glyphicon glyphicon-info-sign"></span>
+                <span data-i18n="register.staff_notice">Este cadastro cria uma conta de estudante. Contas de professor, diretor pedagógico e administrador são criadas pelo administrador do sistema. Para entrar numa turma, peça ao seu professor para o matricular.</span>
+              </div>
+
+              <!-- Erro / Sucesso -->
+              <div id="error-message" class="alert alert-danger" style="display:none;"></div>
+              <div id="success-message" class="alert alert-success" style="display:none;"></div>
+
+              <!-- Botão -->
+              <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">
+                <span class="glyphicon glyphicon-user"></span>
+                <span data-i18n="register.btn">Criar Conta</span>
+              </button>
+
+            </form>
+
+            <hr>
+
+            <!-- Link voltar ao login -->
+            <div class="login-links">
+              <p>
+                <a href="./login.html">
+                  <span class="glyphicon glyphicon-log-in"></span>
+                  <span data-i18n="register.have_account">Já tenho uma conta — Entrar</span>
+                </a>
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="text-center">
+          <a href="./welcome.html">← Início / Home / Accueil</a>
+        </p>
+
+      </div>
+    </div>
+  </div><!-- /container -->
+
+  <!-- Rodapé -->
+  <div class="register-footer">
+    <p data-i18n="login.footer">
+      <strong>iFrações</strong> é um software livre desenvolvido pelo
+      LInE (Laboratório de Informática na Educação)
+      para promover o aprendizado de frações com foco em privacidade de dados.
+    </p>
+  </div>
+
+  <script src="./js/i18n/translations.js?v=40"></script>
+  <script src="./js/i18n/i18n.js?v=2"></script>
+  <script src="./js/auth/register.js?v=2"></script>
+
+  <script>
+    // Troca de idioma na barra superior
+    function switchLang(lang) {
+      i18n.setLang(lang);
+      updateActiveLang(lang);
+    }
+
+    function updateActiveLang(lang) {
+      ['pt','en','fr','es','it'].forEach(function(l) {
+        var el = document.getElementById('flag-' + l);
+        if (el) el.classList.toggle('active', l === lang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateActiveLang(i18n.getLang());
+    });
+  </script>
+
+</body>
+</html>

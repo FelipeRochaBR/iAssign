@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<!-- LInE - Free Education, Private Data - http://www.usp.br/line -->
+
+<html lang="pt-br">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="iFractions Educational Game - Authentication" />
+  <meta name="keywords" content="ifractions, fraction, game, private data, login" />
+  <link rel="shortcut icon" href="./assets/img/scene/flag.png">
+  <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./style/IFractions.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+  <title>iFrações - Login</title>
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .login-main { flex: 1 0 auto; }
+    .login-footer { flex-shrink: 0; text-align: center; color: #90a4ae; font-size: .85rem; padding: 20px; }
+    .lang-bar a { color: #607d8b; text-decoration: none; margin: 0 4px; font-size: 16px; }
+    .lang-bar a.active, .lang-bar a:hover { color: #1565c0; }
+    /* «Sistema de Ensino de Frações» (no idioma escolhido) grande e centralizado na barra azul; bandeiras à direita */
+    nav.navbar-default > .container .navbar-header { float: none; display: block; text-align: center; margin: 0; }
+    nav.navbar-default > .container .navbar-brand.login-brand { float: none; display: inline-block; margin: 0; font-size: 36px; line-height: 36px; height: 50px; padding: 7px 15px; }
+    @media (min-width: 1100px) {
+      nav.navbar-default > .container .navbar-header { position: absolute; left: 0; right: 0; }
+      nav.navbar-default > .container .lang-bar { position: relative; z-index: 1; }
+    }
+    @media (max-width: 767px) { nav.navbar-default > .container .navbar-brand.login-brand { font-size: 24px; } }
+    .spinning { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-default">
+    <div class="container">
+      <div class="navbar-header">
+        <span class="navbar-brand ifr-brand login-brand" data-i18n="login.subtitle">Sistema de Ensino de Frações</span>
+      </div>
+      <ul class="nav navbar-nav navbar-right lang-bar">
+        <li><a href="javascript:void(0)" onclick="switchLang('pt')" id="flag-pt"><span class="fi fi-br"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('en')" id="flag-en"><span class="fi fi-us"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('fr')" id="flag-fr"><span class="fi fi-fr"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('es')" id="flag-es"><span class="fi fi-es"></span></a></li>
+        <li><a href="javascript:void(0)" onclick="switchLang('it')" id="flag-it"><span class="fi fi-it"></span></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container login-main">
+    <div class="row">
+      <div class="col-md-6 col-md-offset-3">
+
+
+        <!-- Painel de login -->
+        <div class="panel panel-primary">
+          <div class="panel-heading">
+            <h3 class="panel-title" data-i18n="login.title">Autenticação</h3>
+          </div>
+          <div class="panel-body">
+
+            <form id="login-form" method="POST" action="./app/index.php/auth/login">
+
+              <!-- Usuário -->
+              <div class="form-group">
+                <label for="user-input" data-i18n="login.user_label">Email ou Usuário</label>
+                <input type="text"
+                       class="form-control"
+                       id="user-input"
+                       name="user_input"
+                       data-i18n-ph="login.user_ph"
+                       placeholder="Digite seu email ou usuário"
+                       required>
+                <small class="form-text text-muted" data-i18n="login.user_hint">
+                  Você pode usar seu email ou nome de usuário
+                </small>
+              </div>
+
+              <!-- Senha -->
+              <div class="form-group">
+                <label for="password" data-i18n="login.pwd_label">Senha</label>
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       data-i18n-ph="login.pwd_ph"
+                       placeholder="Digite sua senha"
+                       required>
+              </div>
+
+              <!-- Lembrar-me -->
+              <div class="form-group">
+                <div class="checkbox">
+                  <label>
+                    <input type="checkbox" name="remember_me">
+                    <span data-i18n="login.remember">Manter-me conectado</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Erro -->
+              <div id="error-message" class="alert alert-danger" style="display:none;"></div>
+
+              <!-- Botão -->
+              <button type="submit" class="btn btn-primary btn-block">
+                <span class="glyphicon glyphicon-log-in"></span>
+                <span data-i18n="login.btn">Entrar</span>
+              </button>
+
+            </form>
+
+            <hr>
+
+            <!-- Link alterar senha -->
+            <div class="login-links">
+              <p>
+                <a href="#" id="toggle-change-password-link"
+                   onclick="toggleChangePassword(); return false;">
+                  <span class="glyphicon glyphicon-lock"></span>
+                  <span data-i18n="login.change_pwd">Alterar senha</span>
+                </a>
+              </p>
+              <p>
+                <a href="./cadastro.html">
+                  <span class="glyphicon glyphicon-user"></span>
+                  <span data-i18n="login.create_account">Criar uma conta</span>
+                </a>
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Painel de alterar senha -->
+        <div class="panel panel-default"
+             id="change-password-panel"
+             style="display:none;">
+          <div class="panel-heading">
+            <h3 class="panel-title">
+              <span class="glyphicon glyphicon-lock"></span>
+              <span data-i18n="cp.title">Alterar Senha</span>
+            </h3>
+          </div>
+          <div class="panel-body">
+
+            <form id="change-password-form" novalidate>
+
+              <div class="form-group">
+                <label data-i18n="cp.user_label">Email ou Usuário</label>
+                <input type="text" class="form-control" id="cp-user-input"
+                       data-i18n-ph="cp.user_ph"
+                       placeholder="Seu email ou nome de usuário" required>
+              </div>
+
+              <div class="form-group">
+                <label data-i18n="cp.cur_label">Senha Atual</label>
+                <input type="password" class="form-control" id="cp-current-password"
+                       data-i18n-ph="cp.cur_ph"
+                       placeholder="Digite sua senha atual" required>
+              </div>
+
+              <div class="form-group">
+                <label data-i18n="cp.new_label">Nova Senha</label>
+                <input type="password" class="form-control" id="cp-new-password"
+                       data-i18n-ph="cp.new_ph"
+                       placeholder="Mínimo 8 caracteres" required>
+                <small class="form-text text-muted" data-i18n="cp.new_hint">
+                  A nova senha deve ter pelo menos 8 caracteres.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label data-i18n="cp.confirm_label">Confirmar Nova Senha</label>
+                <input type="password" class="form-control" id="cp-confirm-password"
+                       data-i18n-ph="cp.confirm_ph"
+                       placeholder="Repita a nova senha" required>
+              </div>
+
+              <div id="cp-error"   class="alert alert-danger"  style="display:none;" role="alert"></div>
+              <div id="cp-success" class="alert alert-success" style="display:none;" role="alert"></div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="cp-submit-btn">
+                <span class="glyphicon glyphicon-ok"></span>
+                <span data-i18n="cp.btn">Confirmar Alteração</span>
+              </button>
+
+              <button type="button" class="btn btn-default btn-block"
+                      onclick="toggleChangePassword()" style="margin-top:10px;">
+                <span data-i18n="cp.cancel">Cancelar</span>
+              </button>
+
+            </form>
+
+          </div>
+        </div>
+
+        <p class="text-center">
+          <a href="./welcome.html">← Início / Home / Accueil</a>
+        </p>
+
+        <!-- Information -->
+
+        <div class="panel panel-info">
+          <div class="panel-heading ifr-cardInfo__heading">
+            <span>
+              🇺🇸&nbsp;&nbsp;More information about the iFractions Project
+            </span>
+            <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+          </div>
+          <div class="panel-body">
+            <ul>
+              <li>Free software to promote learning with private data!</li>
+              <li>Developed by
+                <a href="https://www.usp.br/line" class="ref2" title="LInE's web page" target="_blank">Laboratory of
+                  Informatics in Education</a>.
+              </li>
+              <li>For more information about mini-games to introduce fractions see the <a href="about/"
+                  title="see documentation">iFractions documentation</a>.
+              </li>
+              <li>If you are a developer interested in colaborating with the project, see the <a
+                  href="about/paginas/documentacao.html#sou-dev" title="see documentation to developers">Development
+                  section</a> of the documentation.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel panel-info">
+          <div class="panel-heading ifr-cardInfo__heading">
+            <span>🇧🇷&nbsp;&nbsp;Mais informações sobre o Projeto iFrações</span>
+            <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+          </div>
+          <div class="panel-body">
+            <ul>
+              <li><em>Software</em> livre para promover aprendizado mantendo dados privativo!</li>
+              <li>Desenvolvido pelo
+                <a href="https://www.usp.br/line" class="ref2" title="Página web do LInE" target="_blank">Laboratorio de
+                  Informática na Educação</a>.
+              </li>
+              <li>Para mais informações sobre mini-jogos para
+                introduzir
+                frações veja a <a href="about/" title="see documentation">documentação do iFrações</a>.</li>
+              <li>Se você é um programador interessado em colaborar com o projeto, veja a <a
+                  href="about/paginas/documentacao.html#sou-dev" title="veja documentação para desenvolvedores">sessão de
+                  desenvolvimento</a> da documentação.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /container -->
+
+  <!-- Rodapé -->
+  <div class="login-footer">
+    <p data-i18n="login.footer">
+      <strong>iFrações</strong> é um software livre desenvolvido pelo
+      LInE (Laboratório de Informática na Educação)
+      para promover o aprendizado de frações com foco em privacidade de dados.
+    </p>
+  </div>
+
+  <script src="./js/i18n/translations.js?v=40"></script>
+  <script src="./js/i18n/i18n.js?v=2"></script>
+  <script src="./js/auth/login.js?v=2"></script>
+
+  <script>
+    // Troca de idioma na barra superior
+    function switchLang(lang) {
+      i18n.setLang(lang);
+      updateActiveLang(lang);
+    }
+
+    function updateActiveLang(lang) {
+      ['pt','en','fr','es','it'].forEach(function(l) {
+        var el = document.getElementById('flag-' + l);
+        if (el) el.classList.toggle('active', l === lang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateActiveLang(i18n.getLang());
+    });
+  </script>
+
+</body>
+</html>

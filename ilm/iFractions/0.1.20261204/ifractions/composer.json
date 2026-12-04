@@ -1,0 +1,14 @@
+{
+    "name": "ifracoes/knowledge-graph-tutor",
+    "description": "Neo4j + LLPhant pedagogical intelligence layer for iFracoes",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "laudis/neo4j-php-client": "^3.4",
+        "theodo-group/llphant": "^0.10"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

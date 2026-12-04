@@ -1,0 +1,9 @@
+# segredos e dados locais — não versionar
+.env
+*.env
+app/application/config/llphant_secrets.php
+uploads/
+backups/*.sql
+backups/*.enc
+app/application/logs/*
+vendor/

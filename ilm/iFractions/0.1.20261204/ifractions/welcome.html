@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!-- LInE - Free Education, Private Data -->
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="iFrações – Sistema de Ensino de Frações">
+  <title>iFrações – Bem-vindo / Welcome / Bienvenue</title>
+  <link rel="shortcut icon" href="./assets/img/scene/flag.png">
+  <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./style/IFractions.css">
+  <style>
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    .welcome-main { flex: 1 0 auto; }
+    .lang-card {
+      display: block; text-decoration: none; text-align: center;
+      padding: 28px 16px; height: 100%;
+    }
+    .lang-card .flag-img { width: 64px; height: auto; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.15); margin-bottom: 12px; }
+    .lang-card .lang-name { font-size: 1.15rem; font-weight: 700; color: #1a237e; display: block; }
+    .lang-card .lang-sub { font-size: .8rem; color: #607d8b; display: block; margin-top: 3px; }
+    .lang-card:hover { text-decoration: none; }
+    .lang-card:hover .lang-name { color: #1565c0; }
+    .welcome-footer { flex-shrink: 0; text-align: center; color: #90a4ae; font-size: .85rem; padding: 20px; }
+    .welcome-footer a { color: #1565c0; }
+    /* marca na barra azul, no tamanho do antigo título da página (h1 = 36 px) */
+    .navbar-default .navbar-brand.ifr-brand.welcome-brand { font-size: 36px; line-height: 36px; height: 50px; padding: 7px 15px; }
+    /* centralizada na barra */
+    nav.navbar-default > .container .navbar-header { float: none; display: block; text-align: center; margin: 0; }
+    nav.navbar-default > .container .navbar-brand.welcome-brand { float: none; display: inline-block; margin: 0; }
+    @media (max-width: 600px) { .navbar-default .navbar-brand.ifr-brand.welcome-brand { font-size: 24px; line-height: 36px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-default">
+    <div class="container">
+      <div class="navbar-header">
+        <span class="navbar-brand ifr-brand welcome-brand">iFractions game :: by LInE</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container welcome-main">
+
+    <div class="page-header text-center">
+      <p class="text-muted">Escolha o idioma &nbsp;/&nbsp; Choose language &nbsp;/&nbsp; Choisissez la langue</p>
+    </div>
+
+    <div class="row">
+
+      <div class="col-xs-6 col-sm-4 col-md-2 col-md-offset-1">
+        <div class="panel panel-default">
+          <a class="lang-card" href="javascript:void(0)" onclick="chooseLang('pt')">
+            <img src="./assets/img/flags/br.png" alt="Brasil" class="flag-img">
+            <span class="lang-name">Português</span>
+            <span class="lang-sub">Brasil / Angola</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-xs-6 col-sm-4 col-md-2">
+        <div class="panel panel-default">
+          <a class="lang-card" href="javascript:void(0)" onclick="chooseLang('en')">
+            <img src="./assets/img/flags/us.png" alt="United States" class="flag-img">
+            <span class="lang-name">English</span>
+            <span class="lang-sub">United States</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-xs-6 col-sm-4 col-md-2">
+        <div class="panel panel-default">
+          <a class="lang-card" href="javascript:void(0)" onclick="chooseLang('fr')">
+            <img src="./assets/img/flags/fr.png" alt="France" class="flag-img">
+            <span class="lang-name">Français</span>
+            <span class="lang-sub">France</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-xs-6 col-sm-4 col-md-2">
+        <div class="panel panel-default">
+          <a class="lang-card" href="javascript:void(0)" onclick="chooseLang('es')">
+            <img src="./assets/img/flags/es.png" alt="España" class="flag-img">
+            <span class="lang-name">Español</span>
+            <span class="lang-sub">España / Latinoamérica</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-xs-6 col-sm-4 col-md-2">
+        <div class="panel panel-default">
+          <a class="lang-card" href="javascript:void(0)" onclick="chooseLang('it')">
+            <img src="./assets/img/flags/it.png" alt="Italia" class="flag-img">
+            <span class="lang-name">Italiano</span>
+            <span class="lang-sub">Italia</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="text-center">
+      <a href="./start.html"><span class="glyphicon glyphicon-cog" target="_blank"></span> <span id="setup-label" target="_blank">Como iniciar o sistema</span></a>
+    </p>
+
+    <!-- Information -->
+
+    <div class="panel panel-info">
+      <div class="panel-heading ifr-cardInfo__heading">
+        <span>
+          🇺🇸&nbsp;&nbsp;More information about the iFractions Project
+        </span>
+        <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+      </div>
+      <div class="panel-body">
+        <ul>
+          <li>Free software to promote learning with private data!</li>
+          <li>Developed by
+            <a href="https://www.usp.br/line" class="ref2" title="LInE's web page" target="_blank">Laboratory of
+              Informatics in Education</a>.
+          </li>
+          <li>For more information about mini-games to introduce fractions see the <a href="http://milanesa.ime.usp.br/ifractions/about/"
+              title="see documentation" target="_blank">iFractions documentation</a>.
+          </li>
+          <li>If you are a developer interested in colaborating with the project, see the <a
+              href="http://milanesa.ime.usp.br/ifractions/about/paginas/documentacao.html#sou-dev" title="see documentation to developers" target="_blank">Development
+              section</a> of the documentation.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel panel-info">
+      <div class="panel-heading ifr-cardInfo__heading">
+        <span>🇧🇷&nbsp;&nbsp;Mais informações sobre o Projeto iFrações</span>
+        <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+      </div>
+      <div class="panel-body">
+        <ul>
+          <li><em>Software</em> livre para promover aprendizado mantendo dados privativo!</li>
+          <li>Desenvolvido pelo
+            <a href="https://www.usp.br/line" class="ref2" title="Página web do LInE" target="_blank">Laboratorio de
+              Informática na Educação</a>.
+          </li>
+          <li>Para mais informações sobre mini-jogos para
+            introduzir
+            frações veja a <a href="http://milanesa.ime.usp.br/ifractions/about/" title="see documentation" target="_blank">documentação do iFrações</a>.</li>
+          <li>Se você é um programador interessado em colaborar com o projeto, veja a <a
+              href="about/paginas/documentacao.html#sou-dev" title="veja documentação para desenvolvedores" target="_blank">sessão de
+              desenvolvimento</a> da documentação.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Rodapé -->
+  <div class="welcome-footer">
+    <p>
+      LInE – Laboratório de Informática na Educação &nbsp;|&nbsp;
+      <a href="https://www.usp.br/line" target="_blank" rel="noopener">usp.br/line</a>
+    </p>
+  </div>
+
+<script>
+  // ── Seleciona idioma e redireciona para login ─────────────────────────────
+  function chooseLang(lang) {
+    var mapping = { pt: 'pt_BR', en: 'en_US', fr: 'fr_FR', es: 'es_ES', it: 'it_IT' };
+    var normalized = (lang || 'pt').toLowerCase();
+    localStorage.setItem('lang', normalized);
+    localStorage.setItem('langCode', mapping[normalized] || 'pt_BR');
+    document.cookie = 'lang=' + normalized + '; path=/; max-age=31536000; SameSite=Lax';
+
+    // Calcula o caminho base a partir da URL atual para evitar
+    // problemas com DirectoryIndex e mod_rewrite no XAMPP/WAMP.
+    var path = window.location.pathname;           // ex: /ifracoes_pris/welcome.html
+    var base = path.replace(/welcome\.html$/, ''); // remove o nome do arquivo se presente
+    if (!base.endsWith('/')) base += '/';          // garante barra final
+    window.location.href = base + 'login.html';   // → /ifracoes_pris/login.html
+  }
+
+  // ── Detecta idioma já escolhido e atualiza tagline ────────────────────────
+  (function() {
+    var stored = localStorage.getItem('lang') || localStorage.getItem('langCode')
+            || (document.cookie.match(/(?:^|; )lang=([^;]*)/) || [])[1]
+            || (navigator.language || 'pt').slice(0, 2);
+    var normalized = String(stored || 'pt').toLowerCase().replace('-', '_');
+    var langMap = {
+      pt: 'pt', pt_br: 'pt', pt_pt: 'pt',
+      en: 'en', en_us: 'en',
+      fr: 'fr', fr_fr: 'fr',
+      es: 'es', es_es: 'es', es_pe: 'es',
+      it: 'it', it_it: 'it'
+    };
+    var lang = langMap[normalized] || normalized.slice(0, 2) || 'pt';
+
+    var taglines = {
+      pt: 'Sistema de Ensino de Frações',
+      en: 'Fraction Learning System',
+      fr: 'Système d\'Apprentissage des Fractions',
+      es: 'Sistema de Aprendizaje de Fracciones',
+      it: 'Sistema di Apprendimento delle Frazioni',
+    };
+    var setups = {
+      pt: 'Como iniciar o sistema',
+      en: 'How to start the system',
+      fr: 'Comment démarrer le système',
+      es: 'Cómo iniciar el sistema',
+      it: 'Come avviare il sistema',
+    };
+    var sl = document.getElementById('setup-label');
+    if (sl) sl.textContent = setups[lang]   || setups.pt;
+  })();
+</script>
+</body>
+</html>

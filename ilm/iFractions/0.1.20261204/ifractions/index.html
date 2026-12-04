@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<!-- LInE - Free Education, Private Data - http://www.usp.br/line -->
+
+<html lang="pt-br">
+
+<head>
+
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Educational game for teaching fractions" />
+  <meta name="keywords" content="ifractions, fraction, game, private data" />
+  <link rel="shortcut icon" href="./assets/img/scene/flag.png">
+  <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./style/IFractions.css">
+  <link rel="stylesheet" href="./style/student-dashboard.css?v=4">
+  <style>
+    #main-menu > li.active > a { color: #1565c0; background: #e3f2fd; }
+    @media (min-width: 768px) and (max-width: 1199px) {
+      #main-menu > li > a { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+    }
+
+    /* ── Layout responsivo do jogo (estudante e professor) ───────────────────
+       O canvas é 1920×1080 (16:9) e escala por CSS; o clique é convertido pelo
+       getBoundingClientRect (gameMechanics.js), então qualquer largura funciona. */
+    html, body { overflow-x: hidden; }
+    /* largura de volta ao tamanho original do jogo (1170 px), reduzida só um pouco (1080 px) */
+    .container.ifr-wrap { width: auto; max-width: 1080px; padding-left: 15px; padding-right: 15px; }
+    .container.ifr-wrap { padding-top: 20px; padding-bottom: 30px; }
+
+    .ifr-wrap .panel-primary > .panel-body { position: relative; }
+    .ifr-wrap .panel-primary { margin-bottom: 18px; }
+    /* o canvas ocupa a largura útil do painel */
+    .ifr-canvas {
+      display: block; width: 100%; height: auto; margin: 0 auto;
+      border-radius: 8px;
+    }
+    /* campo de nome sobre o canvas: posição proporcional ao tamanho do canvas */
+    .ifr-input__container { top: 42% !important; }
+    .ifr-input { max-width: 90%; }
+
+    /* aviso só em telemóvel na vertical: o jogo é horizontal */
+    #ifr-rotate-hint { display: none; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: #fff8e1; color: #8a5a00; font-size: 13px; text-align: center; }
+    @media (max-width: 600px) and (orientation: portrait) { #ifr-rotate-hint { display: block; } }
+
+    /* menu: no telemóvel/tablet estreito vira botão de menu (sem empilhar tudo) */
+    @media (max-width: 767px) {
+      .container.ifr-wrap { padding-left: 8px; padding-right: 8px; }
+      .ifr-wrap .panel-primary > .panel-body { padding: 6px; }
+      #main-menu > li > a { padding: 10px 14px; }
+      .ifr-modal { padding-top: 70px; }
+      .ifr-modal__content { width: 92%; padding: 14px; }
+      .ifr-infoBox__menu__img { width: 100%; }
+      .ifr-cardInfo__heading img { display: none; }
+      .ifr-cardInfo__heading { font-size: 14px; }
+      .ifr-wrap .panel-info .panel-body { padding: 10px 12px; font-size: 14px; }
+    }
+    @media (min-width: 768px) and (max-width: 991px) { .ifr-modal__content { width: 76%; } }
+    .ifr-cardInfo__heading img { flex-shrink: 0; margin-left: 10px; }
+    .ifr-cardInfo__heading > span { min-width: 0; }
+    #ifr-back-games { flex-shrink: 0; }
+  </style>
+  <title>iFractions/iFra&ccedil;&otilde;es</title>
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-default">
+    <div class="container" style="padding-top:0;padding-bottom:0">
+      <div class="navbar-header">
+          <span class="navbar-brand ifr-brand">iFractions game :: by LInE</span>
+      </div>
+      <ul class="nav navbar-nav navbar-right sd-menu" id="main-menu">
+        <li class="active"><a href="./index.html">
+          <span class="glyphicon glyphicon-play"></span>
+          <span data-i18n="graph.play">Jogar</span>
+        </a></li>
+        <li id="gen-link" style="display:none"><a href="./index.html#gerar" title="Gera exercícios do jogo a partir da sua Trilha das Conquistas">
+          <span class="glyphicon glyphicon-plus-sign"></span>
+          <span data-i18n="nav.generate_exercise">Gerar novos exercícios</span>
+        </a></li>
+        <li><a href="./grafo-conhecimento.html#trilha">
+          <span class="glyphicon glyphicon-road"></span>
+          <span data-i18n="nav.trail">Trilha das Conquistas</span>
+        </a></li>
+        <li><a href="./grafo-conhecimento.html#erros">
+          <span class="glyphicon glyphicon-stats"></span>
+          <span data-i18n="nav.error_analysis">Análise de erros</span>
+        </a></li>
+        <li><a href="./grafo-conhecimento.html#historico">
+          <span class="glyphicon glyphicon-time"></span>
+          <span data-i18n="nav.learning_history">Histórico de Aprendizagem</span>
+        </a></li>
+        <li id="tutor-link" style="display:none"><a href="./tutor-ia.html">
+          <span class="glyphicon glyphicon-comment"></span>
+          <span data-i18n="nav.tutor_ia">Tutor IA</span>
+        </a></li>
+        <li id="dashboard-link" style="display:none">
+          <a href="#" id="dash-link">
+            <span class="glyphicon glyphicon-th-large"></span>
+            <span data-i18n="nav.dashboard">Dashboard</span>
+          </a>
+        </li>
+        <li><a href="#" onclick="doLogout(); return false;">
+          <span class="glyphicon glyphicon-log-out"></span>
+          <span data-i18n="graph.logout">Sair</span>
+        </a></li>
+      </ul>
+
+    </div>
+  </nav>
+
+  <div class="container ifr-wrap">
+
+    <div class="panel panel-primary">
+
+      <!-- Faixa só com o botão de voltar: aparece apenas na tela "Seus exercícios" (js/menus/menu_main.js) -->
+      <div class="panel-heading ifr-cardInfo__heading" id="ifr-game-heading" style="display:none;align-items:center;justify-content:flex-start;gap:10px">
+        <button type="button" id="ifr-back-games" class="btn btn-default btn-sm" title="Voltar aos jogos" aria-label="Voltar aos jogos">
+          <span class="glyphicon glyphicon-arrow-left"></span>
+        </button>
+      </div>
+
+      <div class="panel-body">
+
+        <div id="ifr-rotate-hint">Para jogar melhor, gire o ecrã na horizontal.</div>
+        <canvas class="ifr-canvas"></canvas>
+
+        <div class="ifr-input__container">
+          <input class="ifr-input" type="text" value="" size="13" maxlength="36">
+        </div>
+
+        <div class="ifr-modal">
+          <div class="ifr-modal__content">
+            <span class="ifr-modal__closeButton">&times;</span>
+            <div class='ifr-modal__infobox'></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Information -->
+
+    <div class="panel panel-info">
+      <div class="panel-heading ifr-cardInfo__heading">
+        <span>
+          🇺🇸&nbsp;&nbsp;More information about the iFractions Project
+        </span>
+        <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+      </div>
+      <div class="panel-body">
+        <ul>
+          <li>Free software to promote learning with private data!</li>
+          <li>Developed by
+            <a href="https://www.usp.br/line" class="ref2" title="LInE's web page" target="_blank">Laboratory of
+              Informatics in Education</a>.
+          </li>
+          <li>For more information about mini-games to introduce fractions see the <a href="about/"
+              title="see documentation">iFractions documentation</a>.
+          </li>
+          <li>If you are a developer interested in colaborating with the project, see the <a
+              href="about/paginas/documentacao.html#sou-dev" title="see documentation to developers">Development
+              section</a> of the documentation.
+          </li>
+        </ul>
+        <!-- <a href="ifractions_www.tgz" title="download to use in your computer, school...">download</a> -->
+      </div>
+    </div>
+
+    <div class="panel panel-info">
+      <div class="panel-heading ifr-cardInfo__heading">
+        <span>🇧🇷&nbsp;&nbsp;Mais informações sobre o Projeto iFrações</span>
+        <img src="./assets/img/info_cards/mini_games.png" width="100px" title="Examples of iFractions mini-games" />
+      </div>
+      <div class="panel-body">
+        <ul>
+          <li><em>Software</em> livre para promover aprendizado mantendo dados privativo!</li>
+          <li>Desenvolvido pelo
+            <a href="https://www.usp.br/line" class="ref2" title="Página web do LInE" target="_blank">Laboratorio de
+              Informática na Educação</a>.
+          </li>
+          <li>Para mais informações sobre mini-jogos para
+            introduzir
+            frações veja a <a href="about/" title="see documentation">documentação do iFrações</a>.</li>
+          <li>Se você é um programador interessado em colaborar com o projeto, veja a <a
+              href="about/paginas/documentacao.html#sou-dev" title="veja documentação para desenvolvedores">sessão de
+              desenvolvimento</a> da documentação.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- i18n (idioma escolhido em welcome.html / login.html) -->
+    <script src="./js/i18n/translations.js?v=30"></script>
+    <script src="./js/i18n/i18n.js?v=2"></script>
+    <script src="./js/navbar-toggle.js"></script>
+
+    <!-- A navegação do dashboard é ajustada ao papel logado -->
+    <script>
+      var userData = {};
+      try { userData = JSON.parse(localStorage.getItem('user_data') || '{}'); } catch (e) {}
+
+      var dashboardByRole = {
+        professor: './app/index.php/professor/dashboard',
+        admin: './app/index.php/admin/dashboard',
+        super_admin: './app/index.php/admin/dashboard',
+        diretor_pedagogico: './app/index.php/diretor/dashboard',
+        student: './app/index.php/student/dashboard'
+      };
+      document.getElementById('dashboard-link').style.display = '';
+      document.getElementById('dash-link').href = dashboardByRole[userData.role] || dashboardByRole.student;
+      if (userData.role === 'student') {
+        document.getElementById('tutor-link').style.display = '';
+      }
+      if (userData.role === 'student' || userData.role === 'professor') {
+        document.getElementById('gen-link').style.display = '';
+      }
+
+      function doLogout() {
+        fetch('./app/index.php/auth/logout', { method: 'POST', credentials: 'include' })
+          .finally(function () {
+            localStorage.removeItem('user_data');
+            window.location.href = './login.html';
+          });
+      }
+    </script>
+
+    <!-- Load all js files -->
+    <script src="./js/menus/preMenu_boot.js"></script>
+    <script src="./js/menus/preMenu_lang.js"></script>
+    <script src="./js/menus/preMenu_name.js"></script>
+    <script src="./js/menus/menu_main.js?v=15"></script>
+    <script src="./js/menus/menu_custom.js?v=6"></script>
+    <script src="./js/screens/map.js"></script>
+    <script src="./js/screens/end.js"></script>
+    <script src="./js/games/circleOne.js"></script>
+    <script src="./js/games/squareOne.js"></script>
+    <script src="./js/games/squareTwo.js"></script>
+    <!-- Jogos novos: fractionKit.js (auxiliares) vem ANTES dos estados que o usam -->
+    <script src="./js/games/fractionKit.js"></script>
+    <script src="./js/games/squareThree.js"></script>
+    <script src="./js/games/squareFour.js?v=2"></script>
+    <script src="./js/games/planeOne.js?v=2"></script>
+    <script src="./js/games/mixedOne.js"></script>
+    <!-- <script src="./js/games/scaleOne.js"></script> -->
+    <script src="./js/moodle/studentReport.js?v=2"></script> <!-- FOR MOODLE -->
+    <script src="./js/moodle/integrationFunctions.js?v=2"></script> <!-- FOR MOODLE -->
+    <script src="./js/gameMechanics.js"></script>
+    <script src="./js/menus/menu_newgames.js?v=3"></script>
+    <script src="./js/globals/globals_control.js"></script>
+    <script src="./js/globals/globals_tokens.js"></script>
+    <script src="./js/globals/globals_newgames.js?v=1"></script>
+    <script src="./js/globals/globals_functions.js"></script>
+    <script src="./js/globals/globals_debug.js"></script>
+    <script src="./js/adaptive-exercises.js?v=13"></script>
+    <script src="./js/professor-exercises.js?v=1"></script>
+
+    <script>
+
+      const defaultWidth = 1920; // Default width for the Canvas
+      const defaultHeight = 1080; // Default height for the Canvas
+
+      const context = document.querySelector('.ifr-canvas').getContext("2d");
+      context.canvas.width = defaultWidth;
+      context.canvas.height = defaultHeight;
+
+      // CREATING GAME STATES
+      game.state.add('boot', bootState);
+      game.state.add('lang', langState);
+      game.state.add('loadLang', loadLangState);
+      game.state.add('name', nameState);
+
+      game.state.add('menu', menuState);
+      game.state.add('customMenu', customMenuState);
+
+      game.state.add('map', mapState);
+      game.state.add('end', endState);
+
+      game.state.add('squareOne', squareOne);
+      game.state.add('circleOne', circleOne);
+      game.state.add('squareTwo', squareTwo);
+      game.state.add('squareThree', squareThree);
+      game.state.add('squareFour', squareFour);
+      game.state.add('planeOne', planeOne);
+      game.state.add('mixedOne', mixedOne);
+      // game.state.add('scaleOne', scaleOne);
+
+      game.state.add('studentReport', studentReport); // FOR MOODLE
+
+      // CALLING FIRST GAME STATE
+      game.state.start('boot');
+    </script>
+
+  </div>
+
+</body>
+
+</html>

@@ -1,0 +1,331 @@
+
+body {
+  background: linear-gradient(135deg, #f4f7fb 0%, #eef4ff 100%);
+  color: #243447;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.container {
+  padding-top: 20px;
+  padding-bottom: 30px;
+}
+
+.navbar-default {
+  background: linear-gradient(135deg, #1a237e 0%, #1565c0 100%);
+  border: 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+}
+
+.navbar-default .navbar-brand,
+.navbar-default .navbar-nav > li > a,
+.navbar-default .navbar-nav > li > a:hover,
+.navbar-default .navbar-nav > li > a:focus,
+.navbar-default .navbar-nav > .open > a {
+  color: #fff;
+}
+
+.navbar-default .navbar-brand:hover {
+  color: #f8fbff;
+}
+
+.navbar-default .navbar-toggle {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.navbar-default .navbar-toggle .icon-bar {
+  background-color: #fff;
+}
+
+.page-header {
+  border-bottom: 2px solid #dbe7f8;
+  padding-bottom: 12px;
+  margin-top: 10px;
+}
+
+.page-header h1,
+.page-header h2,
+.page-header h3 {
+  color: #1a237e;
+  font-weight: 700;
+}
+
+.panel {
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.panel-heading {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.panel-primary > .panel-heading {
+  background: linear-gradient(135deg, #1a237e 0%, #1565c0 100%);
+  color: #fff;
+}
+
+.panel-info > .panel-heading {
+  background: linear-gradient(135deg, #e3f2fd 0%, #f8fbff 100%);
+  color: #1565c0;
+  border-bottom: 1px solid #d9ebff;
+}
+
+.panel-success > .panel-heading {
+  background: linear-gradient(135deg, #e8f5e9 0%, #f3fbf4 100%);
+  color: #2e7d32;
+}
+
+.panel-warning > .panel-heading {
+  background: linear-gradient(135deg, #fff8e1 0%, #fffdf5 100%);
+  color: #ef6c00;
+}
+
+.panel-default > .panel-heading {
+  background: #f8fbff;
+  color: #37474f;
+}
+
+.btn {
+  border-radius: 999px;
+  padding: 8px 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+}
+
+.btn-primary {
+  background-color: #1565c0;
+  border-color: #1565c0;
+}
+
+.btn-success {
+  background-color: #43a047;
+  border-color: #43a047;
+}
+
+.btn-info {
+  background-color: #039be5;
+  border-color: #039be5;
+}
+
+.btn-default {
+  background-color: #fff;
+  color: #1565c0;
+  border-color: #c7d8ee;
+}
+
+.alert {
+  border: 0;
+  border-radius: 10px;
+}
+
+a {
+  color: #1565c0;
+}
+
+a:hover {
+  color: #0d47a1;
+}
+
+.form-control {
+  border-radius: 10px;
+  border-color: #cfd8e3;
+  box-shadow: none;
+}
+
+.form-control:focus {
+  border-color: #1565c0;
+  box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.12);
+}
+
+.ifr-canvas {
+    width: 100%;
+}
+
+.ifr-input__container {
+  position: absolute;
+  margin-left: auto;
+  margin-right: auto;
+  left: 0;
+  right: 0;
+  text-align: center;
+  visibility: hidden;
+}
+.ifr-input {
+  background-color: #fff;
+  padding: 15px 40px;
+  box-sizing: border-box;
+  border: 3px solid #ccc;
+  font-size: 24px;
+  font-family: Arial;
+  color: #000;
+  text-align: center;
+}
+.ifr-input:focus {
+  outline: 3px solid #85accc;
+}
+
+.ifr-input__container {
+  top: 220px;
+}
+.ifr-input {
+  padding: 5px 4px;
+  font-size: 8px;
+}
+
+@media only screen and (min-width: 576px) {
+  .ifr-input__container {
+    top: 220px;
+  }
+  .ifr-input {
+    padding: 10px 36px;
+    font-size: 16px;
+  }
+}
+@media only screen and (min-width: 768px) {
+  .ifr-input__container {
+    top: 220px;
+  }
+  .ifr-input {
+    padding: 10px 36px;
+    font-size: 16px;
+  }
+}
+@media only screen and (min-width: 992px) {
+  .ifr-input__container {
+    top: 280px;
+  }
+  .ifr-input {
+    padding: 14px 40px;
+    font-size: 18px;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  .ifr-input__container {
+    top: 330px;
+  }
+  .ifr-input {
+    padding: 14px 40px;
+    font-size: 24px;
+  }
+}
+
+.ifr-modal {
+    /* Hidden by default */
+    display: none;
+    /* Stay in place */
+    position: fixed;
+    /* Sit on top */
+    z-index: 1;
+    /* Location of the box */
+    padding-top: 155px;
+    left: 0;
+    top: 0;
+    /* Full width */
+    width: 100%;
+    /* Full height */
+    height: 100%;
+    /* Enable scroll if needed */
+    overflow: auto;
+    /* Fallback color */
+    background-color: rgb(0, 0, 0);
+    /* Black w/ opacity */
+    background-color: rgba(0, 0, 0, 0.4);
+}
+.ifr-modal__content {
+    background-color: #fefefe;
+    margin: auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 50%;
+}
+.ifr-modal__content img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+.ifr-modal__closeButton {
+    color: #aaaaaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+.ifr-modal__closeButton:hover,
+.ifr-modal__closeButton:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ifr-infoBox__menu__img {
+  width: 60%; 
+}
+
+.ifr-cardInfo__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center
+}
+/* ── Menu: marca "iFractions game :: by LInE" com a mesma letra, alinhamento e linha dos itens ──
+   Uma única linha: a barra usa a largura útil da janela (o conteúdo da página mantém a sua largura);
+   em janelas médias os itens ficam sem ícone e a 13 px; abaixo de 960 px vira botão de menu
+   (js/navbar-toggle.js). */
+.navbar-default .navbar-brand {
+  font-size: 14px; font-weight: 400; line-height: 20px; height: 50px; padding: 15px; white-space: nowrap;
+}
+.navbar-default .navbar-nav > li > a { white-space: nowrap; line-height: 20px; }
+@media (min-width: 768px) {
+  .navbar-default > .container { width: auto; max-width: 1700px; padding-left: 20px; padding-right: 20px; }
+  .navbar-default > .container .navbar-header { float: left; }
+  .navbar-default > .container .navbar-brand { margin-left: -15px; }
+}
+@media (min-width: 1040px) and (max-width: 1599px) {
+  .navbar-default .navbar-brand,
+  .navbar-default .navbar-nav > li > a { font-size: 13px; padding-left: 8px; padding-right: 8px; }
+  .navbar-default .navbar-nav > li > a > .glyphicon { display: none; }
+  .navbar-default > .container .navbar-brand { margin-left: 0; }
+}
+.professor-navbar .professor-nav-menu { flex-wrap: nowrap; }
+
+.ifr-nav-toggle { display: none; float: right; margin: 8px 0 8px 10px; padding: 9px 10px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; background: transparent; cursor: pointer; }
+.ifr-nav-toggle span { display: block; width: 22px; height: 2px; margin: 4px 0; background: #fff; }
+@media (max-width: 1039px) {
+  .ifr-nav-toggle { display: block; }
+  .navbar-default > .container .navbar-header { float: none; display: block; overflow: hidden; }
+  nav.navbar .navbar-nav { display: none !important; float: none !important; margin: 0 -20px; }
+  nav.navbar.ifr-nav-open .navbar-nav { display: block !important; max-height: 75vh; overflow-y: auto; }
+  nav.navbar .navbar-nav > li { float: none; display: block; }
+  .navbar-default .navbar-nav > li > a { font-size: 14px; padding: 10px 20px; }
+  .professor-nav-dropdown > .dropdown-menu { position: static; float: none; width: auto; margin: 0 14px 8px; border: 0; box-shadow: none; background: rgba(255,255,255,.96); }
+}
+/* menu do professor (tem mais itens): vira botão de menu abaixo de 1280 px para ficar sempre numa só linha */
+@media (max-width: 1279px) {
+  .professor-navbar .ifr-nav-toggle { display: block; }
+  .professor-navbar > .container .navbar-header { float: none; display: block; overflow: hidden; }
+  nav.professor-navbar .navbar-nav { display: none !important; float: none !important; margin: 0 -20px; }
+  nav.professor-navbar.ifr-nav-open .navbar-nav { display: block !important; max-height: 75vh; overflow-y: auto; }
+  nav.professor-navbar .navbar-nav > li { float: none; display: block; }
+  .professor-navbar .navbar-nav > li > a { font-size: 14px; padding: 10px 20px; }
+  .professor-navbar .navbar-nav > li > a > .glyphicon { display: inline-block; }
+  .professor-nav-dropdown > .dropdown-menu { position: static; float: none; width: auto; margin: 0 14px 8px; border: 0; box-shadow: none; background: rgba(255,255,255,.96); }
+}
+/* Marca «iFractions game :: by LInE» no menu do estudante: letra maior que a dos itens, na mesma linha */
+.navbar-default .navbar-brand.ifr-brand {
+  font-size: 20px; font-weight: 700; letter-spacing: .2px; line-height: 20px; height: 50px; padding: 15px; white-space: nowrap;
+}
+@media (min-width: 1040px) and (max-width: 1599px) {
+  .navbar-default .navbar-brand.ifr-brand { font-size: 17px; padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 1039px) {
+  .navbar-default .navbar-brand.ifr-brand { font-size: 17px; }
+}
+@media (max-width: 400px) {
+  .navbar-default .navbar-brand.ifr-brand { font-size: 15px; padding-left: 8px; padding-right: 8px; }
+}
+/* marca do menu: só texto, não é link nem chama o jogo */
+.navbar-default .navbar-brand.ifr-brand { cursor: default; pointer-events: none; user-select: none; -webkit-user-select: none; }

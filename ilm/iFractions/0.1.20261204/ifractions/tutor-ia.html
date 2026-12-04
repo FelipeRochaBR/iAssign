@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iIA-SOCRATES - iFrações</title>
+    <script>
+        // O professor usa o tutor do aluno dentro da área do professor (professor/tutor)
+        try {
+            if (JSON.parse(localStorage.getItem('user_data') || '{}').role === 'professor') {
+                location.replace('./app/index.php/professor/tutor' + location.search);
+            }
+        } catch (e) { /* sem user_data: segue a página normal */ }
+    </script>
+    <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="./style/IFractions.css">
+    <link rel="stylesheet" href="./style/tutor-ia-chat.css?v=29">
+    <style>
+                body { background: #f4f6f8; }
+        .graph-wrap { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; padding: 0; }
+        @media (min-width: 768px) and (max-width: 1199px) {
+            .navbar-right > li > a { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+        }
+        .navbar-right > li.active > a { color: #1565c0; background: #e3f2fd; }
+    </style>
+</head>
+<body>
+
+<!-- Seletor de idioma flutuante -->
+<div style="position:fixed;top:0;right:0;z-index:999;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:0 0 0 8px">
+    <a href="javascript:void(0)" onclick="i18n.setLang('pt')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇧🇷</a>
+    <a href="javascript:void(0)" onclick="i18n.setLang('en')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇺🇸</a>
+    <a href="javascript:void(0)" onclick="i18n.setLang('fr')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇫🇷</a>
+    <a href="javascript:void(0)" onclick="i18n.setLang('es')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇪🇸</a>
+    <a href="javascript:void(0)" onclick="i18n.setLang('it')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇮🇹</a>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-default navbar-fixed-top">
+    <div class="container">
+        <div class="navbar-header">
+            <span class="navbar-brand ifr-brand">iIA-SOCRATES</span>
+        </div>
+        <ul class="nav navbar-nav navbar-right">
+            <li><a href="./index.html">
+                <span class="glyphicon glyphicon-play"></span>
+                <span data-i18n="nav.play">Jogar</span>
+            </a></li>
+            <li id="gen-link" style="display:none"><a href="./index.html#gerar" title="Gera exercícios do jogo a partir da sua Trilha das Conquistas">
+                <span class="glyphicon glyphicon-plus-sign"></span>
+                <span data-i18n="nav.generate_exercise">Gerar novos exercícios</span>
+            </a></li>
+            <li><a href="./grafo-conhecimento.html#trilha">
+                <span class="glyphicon glyphicon-road"></span>
+                <span data-i18n="nav.trail">Trilha das Conquistas</span>
+            </a></li>
+            <li><a href="./grafo-conhecimento.html#erros">
+                <span class="glyphicon glyphicon-stats"></span>
+                <span data-i18n="nav.error_analysis">Análise de erros</span>
+            </a></li>
+            <li><a href="./grafo-conhecimento.html#historico">
+                <span class="glyphicon glyphicon-time"></span>
+                <span data-i18n="nav.learning_history">Histórico de Aprendizagem</span>
+            </a></li>
+            <li class="active"><a href="./tutor-ia.html">
+                <span class="glyphicon glyphicon-comment"></span>
+                <span>iIA-SOCRATES</span>
+            </a></li>
+            <li id="dashboard-link" style="display:none">
+                <a href="#" id="dash-link">
+                    <span class="glyphicon glyphicon-th-large"></span>
+                    <span data-i18n="nav.dashboard">Dashboard</span>
+                </a>
+            </li>
+            <li><a href="javascript:doLogout()">
+                <span class="glyphicon glyphicon-log-out"></span>
+                <span data-i18n="nav.logout">Sair</span>
+            </a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container" style="margin-top: 72px; margin-bottom: 50px;">
+
+    <div class="tutor-layout" id="tutor-layout" style="display:block">
+        <div class="graph-wrap tutor-chat">
+            <div id="tutor-ia-page-container"></div>
+        </div>
+    </div>
+
+    <!-- Qualidade do tutor (Engenharia de Avaliação): só aparece para professor/direção/admin -->
+    <section id="tutor-quality" style="display:none" aria-label="Qualidade do tutor"></section>
+
+</div><!-- /container -->
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="./js/i18n/translations.js?v=30"></script>
+<script src="./js/i18n/i18n.js?v=2"></script>
+<script src="./js/navbar-toggle.js"></script>
+<script src="./js/tutor-figures.js?v=2"></script>
+<script src="./js/ifr-speech.js?v=1"></script>
+<script src="./js/tutor-ia-chat.js?v=44"></script>
+<script src="./js/fraction-bars.js?v=2"></script>
+<script src="./js/tutor-quality.js?v=1"></script>
+
+<script>
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+(function() {
+    // A autenticação é via sessão PHP. Verificamos fazendo uma chamada ao API.
+    fetch('./app/index.php/auth/current_user', {credentials:'include'})
+        .then(r => {
+            if (r.status === 401 || r.status === 403) {
+                window.location.href = './login.html';
+            }
+        }).catch(() => {}); // offline: deixa continuar
+})();
+
+// Lê user_data do localStorage para navegação
+var _ud = {};
+try { _ud = JSON.parse(localStorage.getItem('user_data') || '{}'); } catch(e) {}
+
+// Link de dashboard por papel
+var _dashByRole = {
+    professor: './app/index.php/professor/dashboard',
+    admin: './app/index.php/admin/dashboard',
+    super_admin: './app/index.php/admin/dashboard',
+    diretor_pedagogico: './app/index.php/diretor/dashboard',
+    student: './app/index.php/student/dashboard'
+};
+if (_dashByRole[_ud.role]) {
+    document.getElementById('dashboard-link').style.display = '';
+    document.getElementById('dash-link').href = _dashByRole[_ud.role];
+}
+if (_ud.role === 'student') {
+    document.getElementById('gen-link').style.display = '';
+}
+
+function doLogout() {
+    fetch('./app/index.php/auth/logout', {method:'POST', credentials:'include'})
+        .finally(() => { localStorage.removeItem('user_data'); window.location.href='./login.html'; });
+}
+
+// ─── iIA-SOCRATES (modo página inteira) ────────────────────────────────────────────
+var _params = new URLSearchParams(window.location.search);
+
+// Vindo da Trilha das Conquistas (grafo-conhecimento.html → "Receber feedback personalizado"):
+// ?pergunta=<texto>&exercicio=<game_result_id>. Os parâmetros saem da URL logo em seguida,
+// para recarregar a página não reenviar a mesma pergunta.
+var _initialQuestion = _ud.role === 'student' ? (_params.get('pergunta') || '').slice(0, 600) : '';
+var _initialGameResult = parseInt(_params.get('exercicio') || '', 10) || null;
+if (_initialQuestion) {
+    _params.delete('pergunta'); _params.delete('exercicio');
+    history.replaceState(null, '', location.pathname + (_params.toString() ? '?' + _params.toString() : ''));
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof initTutorQuality === 'function' && ['professor', 'diretor_pedagogico', 'admin', 'super_admin'].indexOf(_ud.role) !== -1) {
+        document.getElementById('tutor-quality').style.display = '';
+        initTutorQuality({ apiBase: './app/index.php/api/tutor_ia/', role: _ud.role, containerId: 'tutor-quality' });
+    }
+    initTutorIaChat({
+        apiBase: './app/index.php/api/tutor_ia/',
+        role: 'student',
+        userId: _ud.user_id,
+        embedContainerId: 'tutor-ia-page-container',
+        gameUrl: './index.html',
+        audio: true,
+        initialQuestion: _initialQuestion || null,
+        initialGameResultId: _initialGameResult,
+        initialNotice: _initialQuestion ? 'Conversa sobre os conceitos que você ainda não domina e os erros recentes, indicada pela sua Trilha das Conquistas.' : null
+    });
+});
+</script>
+</body>
+</html>

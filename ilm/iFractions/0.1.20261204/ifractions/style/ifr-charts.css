@@ -1,0 +1,37 @@
+/* IfrCharts — gráficos SVG (js/charts/ifr-charts.js) */
+.ifc-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ifc-grid { stroke: #e6eaf0; stroke-dasharray: 4 4; }
+.ifc-axis { stroke: #cfd6e0; }
+.ifc-tick { fill: #8792a2; font-size: 11px; font-family: inherit; }
+.ifc-xl { fill: #4a5568; font-size: 11px; font-family: inherit; }
+.ifc-col rect { transition: opacity .15s; }
+.ifc-click { cursor: pointer; }
+.ifc-click:hover rect[fill]:not([fill="transparent"]):not([fill="#eef1f6"]) { opacity: .82; }
+.ifc-click rect[tabindex]:focus { outline: none; stroke: #2563eb; stroke-width: 2; stroke-dasharray: 3 3; }
+.ifc-selbg { fill: #e8f0fe; }
+.ifc-sel .ifc-xl { fill: #1d4ed8; font-weight: 700; }
+.ifc-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #5b6576; margin-top: 4px; }
+.ifc-legend i, .ifc-dlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ifc-empty { color: #8792a2; font-size: 13px; margin: 20px 0; text-align: center; }
+
+.ifc-donut { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ifc-donut-row { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 18px; }
+.ifc-donut-svg { width: 100%; max-width: 230px; height: auto; overflow: visible; }
+.ifc-seg { transition: opacity .15s; }
+.ifc-seg:hover { opacity: .85; }
+.ifc-callout { font-size: 13px; font-weight: 700; font-family: inherit; }
+.ifc-center-v { font-size: 30px; font-weight: 800; fill: #1b2437; font-family: inherit; }
+.ifc-center-l { font-size: 12px; fill: #8792a2; font-family: inherit; }
+.ifc-dlegend { list-style: none; margin: 0; padding: 0; min-width: 180px; }
+.ifc-dlegend li { display: flex; align-items: center; gap: 6px; padding: 6px 0; font-size: 13px; color: #4a5568; border-bottom: 1px solid #f0f2f6; }
+.ifc-dlegend li:last-child { border-bottom: 0; }
+.ifc-dlegend span { flex: 1; }
+.ifc-dlegend b { color: #1b2437; font-variant-numeric: tabular-nums; }
+.ifc-dlegend small { color: #8792a2; font-weight: 600; }
+
+/* Grade de cartões de gráfico (estilo "Analytics Dashboard") */
+.ifc-grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 14px; }
+.ifc-card { background: #fff; border: 1px solid #e6eaf0; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.04); min-width: 0; }
+.ifc-card h5 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #1b2437; }
+.ifc-card .ifc-sub { font-size: 12px; color: #8792a2; font-weight: 400; margin-left: 4px; }
+@media (max-width: 800px) { .ifc-grid4 { grid-template-columns: minmax(0, 1fr); } }
