@@ -1,0 +1,28 @@
+# iFrações — Neo4j Community (LTS) em Docker: igual em Linux, macOS e Windows.
+#
+#   cd tools/neo4j
+#   NEO4J_PASSWORD='sua-senha' docker compose up -d        (Linux/macOS)
+#   $env:NEO4J_PASSWORD='sua-senha'; docker compose up -d  (Windows PowerShell)
+#
+# Use a mesma senha de app/application/config/neo4j.php (ou defina NEO4J_PASSWORD
+# também para o PHP). Depois sincronize: php app/index.php cli/neo4j sync
+services:
+  neo4j:
+    image: neo4j:5.26.12-community
+    container_name: ifracoes-neo4j
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7474:7474"   # HTTP (usado pelo PHP) e Neo4j Browser
+      - "127.0.0.1:7687:7687"   # Bolt
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?defina NEO4J_PASSWORD (mín. 8 caracteres)}"
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+
+volumes:
+  neo4j-data:
+  neo4j-logs:

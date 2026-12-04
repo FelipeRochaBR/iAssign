@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- LInE - Free Education, Private Data -->
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iFrações – Iniciar Sistema</title>
+  <link rel="shortcut icon" href="./assets/img/scene/flag.png">
+  <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="./style/IFractions.css">
+  <style>
+    body { background: #f4f6f8; }
+    .hero {
+      background: linear-gradient(135deg, #1a237e 0%, #1565c0 100%);
+      color: #fff; padding: 40px 0 30px; margin-bottom: 30px;
+    }
+    .hero h1 { font-weight: 800; margin: 0 0 6px; }
+    .hero p  { opacity: .75; margin: 0; }
+    pre {
+      background: #263238; color: #cfd8dc;
+      border-radius: 6px; padding: 14px 18px;
+      font-size: 13px; white-space: pre-wrap; word-break: break-word;
+    }
+    code { background: #e8f5e9; color: #2e7d32; padding: 2px 6px; border-radius: 3px; font-size: 92%; }
+    ol.steps { list-style: none; counter-reset: step; padding: 0; }
+    ol.steps > li { counter-increment: step; display: flex; align-items: flex-start; margin-bottom: 18px; }
+    ol.steps > li::before {
+      content: counter(step);
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #1565c0; color: #fff; font-size: 13px; font-weight: 700;
+      margin: 2px 10px 0 0; flex-shrink: 0;
+    }
+    ol.steps > li > div { flex: 1; min-width: 0; }
+    .tab-content { padding: 16px 0 0; }
+    .nav-tabs > li > a { color: #546e7a; font-weight: 500; }
+    .nav-tabs > li.active > a { color: #1565c0; border-top: 3px solid #1565c0; }
+    .alert-tip { background: #e3f2fd; border-left: 4px solid #1565c0; border-radius: 4px; padding: 12px 16px; margin-top: 16px; }
+    .alert-warn { background: #fff3e0; border-left: 4px solid #e65100; border-radius: 4px; padding: 12px 16px; margin: 12px 0; }
+    .req-list { list-style: none; padding: 0; }
+    .req-list li { margin-bottom: 6px; }
+    .req-list li::before { content: '✓ '; color: #43a047; font-weight: 700; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+    .tag-opt { background: #fff3e0; color: #e65100; }
+    .tag-req { background: #e8f5e9; color: #2e7d32; }
+    .btn-back { margin-right: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-9">
+        <h1 data-i18n="start.title">Como Iniciar o Sistema</h1>
+        <p data-i18n="start.subtitle">Guia de instalação e configuração do iFrações</p>
+      </div>
+      <div class="col-md-3 text-right" style="padding-top:10px">
+        <a href="./welcome.html" class="btn btn-default btn-back">← Início</a>
+        <a href="./login.html"   class="btn btn-primary">Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="margin-bottom: 60px;">
+
+  <p>
+    O iFrações reúne os jogos de frações, as contas de usuário, os painéis (estudante, professor,
+    direção e administração), a Trilha das Conquistas, a análise de erros e o Tutor IA.
+    A aplicação é feita em <b>PHP (CodeIgniter 3)</b> com banco <b>MySQL/MariaDB</b>.
+  </p>
+
+  <!-- Requisitos -->
+  <div class="panel panel-info">
+    <div class="panel-heading"><h4 class="panel-title" data-i18n="start.req">Requisitos</h4></div>
+    <div class="panel-body">
+      <ul class="req-list">
+        <li>PHP 8.0 ou superior, com <code>mysqli</code>, <code>mbstring</code>, <code>openssl</code>, <code>curl</code> e <code>fileinfo</code> <span class="tag tag-req">obrigatório</span></li>
+        <li>MariaDB (a do XAMPP) ou MySQL <span class="tag tag-req">obrigatório</span></li>
+        <li>Apache com <code>mod_headers</code> e <code>AllowOverride All</code> (o <code>.htaccess</code> protege os arquivos sensíveis) <span class="tag tag-req">obrigatório</span></li>
+        <li>Acesso à internet no navegador: algumas páginas carregam jQuery, Bootstrap, D3 e React de CDNs <span class="tag tag-req">obrigatório</span></li>
+        <li>Composer, caso a pasta <code>vendor/</code> não venha com os arquivos (leitura dos PDFs) <span class="tag tag-opt">se faltar</span></li>
+        <li>Ollama com <code>llama3.2:3b</code> (Tutor IA e diagnósticos) <span class="tag tag-opt">para a IA</span></li>
+        <li>Neo4j 5 (grafo de conhecimento) <span class="tag tag-opt">opcional</span></li>
+        <li>Tesseract + Poppler (OCR de PDF digitalizado) <span class="tag tag-opt">opcional</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── Instalação ── -->
+  <h3>Instalação</h3>
+  <ol class="steps">
+
+    <li><div>
+      <strong>Instale o servidor e copie os arquivos</strong><br>
+      A pasta deve se chamar <code>ifracoes_pr</code> (com outro nome, veja o passo 4).
+
+      <ul class="nav nav-tabs" role="tablist" style="margin-top:12px">
+        <li class="active"><a href="#tab-xampp" data-toggle="tab">🪟 Windows (XAMPP)</a></li>
+        <li><a href="#tab-linux" data-toggle="tab">🐧 Linux</a></li>
+        <li><a href="#tab-mac" data-toggle="tab">🍎 macOS</a></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane active" id="tab-xampp">
+          <p>Instale o XAMPP (<code>apachefriends.org</code>), copie o projeto para a pasta abaixo e,
+             no <b>XAMPP Control Panel</b>, inicie <b>Apache</b> e <b>MySQL</b>.</p>
+          <pre>C:\xampp\htdocs\ifracoes_pr\</pre>
+        </div>
+        <div class="tab-pane" id="tab-linux">
+          <pre>sudo apt update
+sudo apt install apache2 mariadb-server php libapache2-mod-php php-mysql php-mbstring php-curl -y
+sudo a2enmod headers rewrite
+sudo cp -r ifracoes_pr /var/www/html/ifracoes_pr
+cd /var/www/html/ifracoes_pr
+mkdir -p uploads backups app/application/logs
+sudo chown -R www-data:www-data uploads backups app/application/logs</pre>
+          <p>Defina <code>AllowOverride All</code> para a pasta na configuração do Apache e reinicie-o.</p>
+        </div>
+        <div class="tab-pane" id="tab-mac">
+          <p>Use o XAMPP ou o MAMP e copie o projeto para o <code>htdocs</code>. No MAMP o endereço
+             usa a porta <code>8888</code>: ajuste o passo 4.</p>
+        </div>
+      </div>
+
+      <p>Se a pasta <code>vendor/</code> não existir, rode na raiz do projeto:</p>
+      <pre>composer install --ignore-platform-reqs</pre>
+    </div></li>
+
+    <li><div>
+      <strong>Crie o banco de dados</strong>
+      <div class="alert-warn">
+        <b>Somente para instalação nova.</b> <code>db_ifraction_schema.sql</code> apaga e recria as tabelas.
+        Num banco com dados, faça backup e aplique apenas as migrações que ainda faltam.
+      </div>
+      Abra o cliente MySQL <b>dentro da pasta</b> <code>php/sql</code>:
+      <pre># Windows
+cd C:\xampp\htdocs\ifracoes_pr\php\sql
+C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4
+
+# Linux
+cd /var/www/html/ifracoes_pr/php/sql
+sudo mysql --default-character-set=utf8mb4</pre>
+      <p>No XAMPP recém-instalado o <code>root</code> não tem senha (aperte Enter) — defina uma.</p>
+      Execute os comandos <b>nesta ordem</b>:
+      <pre>CREATE DATABASE db_ifraction CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_ifraction;
+SOURCE db_ifraction_schema.sql;
+SOURCE migration_2026_11_materiais_base.sql;
+SOURCE migration_2026_11_perfis_usuarios.sql;
+SOURCE migration_2026_11_cadastro_gestao.sql;
+SOURCE migration_2026_11_rag_materiais.sql;
+SOURCE migration_2026_11_graph_kt.sql;
+SOURCE migration_2026_11_error_recovery_attempts.sql;
+SOURCE migration_2026_11_exercicios_adaptativos.sql;
+SOURCE migration_2026_11_exercicios_botao.sql;
+SOURCE migration_2026_11_tutor_error_patterns.sql;
+SOURCE migration_2026_11_security.sql;
+SOURCE migration_2026_11_tutor_pedagogy.sql;
+SOURCE migration_2026_11_didactic_materials_en.sql;
+SOURCE migration_2026_11_rag_engineering_tables.sql;
+SOURCE migration_2026_11_drop_fraction_materials.sql;
+SOURCE seed_2026_11_graph_concepts.sql;
+
+CREATE USER 'ifracoes_app'@'localhost' IDENTIFIED BY 'TROQUE_ESTA_SENHA';
+GRANT ALL PRIVILEGES ON db_ifraction.* TO 'ifracoes_app'@'localhost';
+FLUSH PRIVILEGES;</pre>
+      <p>Não execute o arquivo <code>..._rollback.sql</code>: ele serve apenas para desfazer uma migração.</p>
+    </div></li>
+
+    <li><div>
+      <strong>Crie o arquivo <code>.env</code> na raiz do projeto</strong><br>
+      Ele guarda os segredos, não vai para o Git e é bloqueado para acesso pela web.
+      <pre>APP_ENV=production
+APP_TIMEZONE=America/Sao_Paulo
+
+DB_HOST=localhost
+DB_USER=ifracoes_app
+DB_PASS=TROQUE_ESTA_SENHA
+DB_NAME=db_ifraction
+
+# obrigatórias: gere um valor diferente para cada uma
+JWT_SECRET=
+APP_ENCRYPTION_KEY=
+
+# NEO4J_PASSWORD também deve estar preenchida (mín. 8 caracteres)
+NEO4J_PASSWORD=
+NEO4J_URI=bolt://127.0.0.1:7687
+NEO4J_HTTP_URL=http://127.0.0.1:7474
+NEO4J_USER=neo4j
+NEO4J_DATABASE=neo4j
+
+# opcional: só se usar o provedor Anthropic
+ANTHROPIC_API_KEY=
+
+# segurança
+ALLOWED_HOSTS=localhost,127.0.0.1
+CORS_ALLOWED_ORIGINS=
+FORCE_HTTPS=0
+MFA_REQUIRED_ROLES=super_admin,admin,diretor_pedagogico,professor
+MFA_ENFORCE=0
+LOGIN_MAX_FAILS=5
+LOGIN_LOCK_MINUTES=15
+SECURITY_ALERT_EMAIL=
+AUDIT_RETENTION_DAYS=365</pre>
+      Para gerar um segredo:
+      <pre>php -r "echo bin2hex(random_bytes(32));"</pre>
+      <p>No Windows, use <code>C:\xampp\php\php.exe</code> no lugar de <code>php</code>.
+         Guarde uma cópia da <code>APP_ENCRYPTION_KEY</code> em lugar separado: sem ela não é possível abrir os backups cifrados.</p>
+    </div></li>
+
+    <li><div>
+      <strong>Confira o endereço da aplicação</strong><br>
+      Se a pasta, o domínio ou a porta forem diferentes de <code>http://localhost/ifracoes_pr/</code>,
+      altere <code>base_url</code> e <code>static_root_url</code> em
+      <code>app/application/config/config.php</code>:
+      <pre>$config['base_url'] = 'http://localhost/ifracoes_pr/app/';
+$config['static_root_url'] = 'http://localhost/ifracoes_pr/';</pre>
+      <p>Inclua o novo domínio também em <code>ALLOWED_HOSTS</code>.</p>
+    </div></li>
+
+    <li><div>
+      <strong>Crie o primeiro administrador</strong><br>
+      O cadastro público cria somente contas de estudante. Gere o hash de uma senha forte
+      (pelo menos 10 caracteres):
+      <pre>php -r "echo password_hash('SUA_SENHA_FORTE', PASSWORD_BCRYPT);"</pre>
+      No MySQL, com o hash gerado:
+      <pre>USE db_ifraction;
+INSERT INTO users (email, username, password_hash, full_name, role, is_active)
+VALUES ('admin@sua-escola.br', 'admin', 'COLE_O_HASH_AQUI', 'Administrador do Sistema', 'super_admin', 1);</pre>
+    </div></li>
+
+    <li><div>
+      <strong>Acesse o sistema</strong>
+      <pre>http://localhost/ifracoes_pr/</pre>
+      Escolha o idioma e entre em <a href="./login.html">login.html</a>.
+    </div></li>
+  </ol>
+
+  <!-- Perfis -->
+  <div class="panel panel-default">
+    <div class="panel-heading"><h4 class="panel-title">Perfis e primeiros passos</h4></div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Perfil</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><b>Administrador</b></td><td>Cria e gere as contas de professor, direção e administração.</td></tr>
+          <tr><td><b>Direção pedagógica</b></td><td>Acompanha o painel da direção.</td></tr>
+          <tr><td><b>Professor</b></td><td>Matricula alunos, envia materiais em PDF, atribui exercícios e acompanha Dashboard, Trilha das Conquistas, Análise de Erros, Histórico e Tutor IA.</td></tr>
+          <tr><td><b>Estudante</b></td><td>Joga, acompanha o próprio progresso e usa o Tutor IA. Pode se cadastrar sozinho em <a href="./cadastro.html">cadastro.html</a> ou ser cadastrado pelo professor.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tutor IA -->
+  <div class="panel panel-warning">
+    <div class="panel-heading"><h4 class="panel-title">⚡ Tutor IA (Ollama)</h4></div>
+    <div class="panel-body">
+      <p>O Tutor IA conversa com o aluno pelo método socrático sobre os erros dele e consulta os materiais
+         da disciplina. Ele é executado em PHP e chama o Ollama diretamente (não precisa de Python).</p>
+      <p>Instale o Ollama (<code>ollama.com</code>) e baixe os modelos:</p>
+      <pre>ollama pull llama3.2:3b
+ollama pull nomic-embed-text
+ollama serve</pre>
+      <p><code>nomic-embed-text</code> melhora a busca nos materiais; sem ele a busca é só por palavras.
+         No Windows, para deixar os modelos carregados antes da aula:</p>
+      <pre>powershell -ExecutionPolicy Bypass -File tools\ollama\carregar-modelos.ps1</pre>
+      <p>Depois de enviar os PDFs (menu do professor <b>Cadastrar → Materiais da Disciplina</b>),
+         o estado da indexação pode ser conferido, e refeito, pela linha de comando:</p>
+      <pre>cd app
+php index.php cli/rag estado
+php index.php cli/rag indexar</pre>
+      <div class="alert-tip">
+        Com o provedor padrão (Ollama) a IA roda <b>no próprio servidor</b>. Se configurar um provedor externo,
+        o conteúdo das conversas passa a ser enviado a esse serviço.
+      </div>
+    </div>
+  </div>
+
+  <!-- Neo4j e OCR -->
+  <div class="panel panel-default">
+    <div class="panel-heading"><h4 class="panel-title">Componentes opcionais: Neo4j e OCR</h4></div>
+    <div class="panel-body">
+      <p><b>Neo4j</b> — use a mesma senha da variável <code>NEO4J_PASSWORD</code> do <code>.env</code>.</p>
+      <pre># Windows (PowerShell, na raiz do projeto)
+$env:NEO4J_PASSWORD = 'a-mesma-senha-do-env'
+powershell -ExecutionPolicy Bypass -File tools\neo4j\install.ps1
+
+# Linux / macOS com Docker
+cd tools/neo4j
+NEO4J_PASSWORD='a-mesma-senha-do-env' docker compose up -d</pre>
+      Nas próximas vezes, no Windows, use <code>tools\neo4j\start.ps1</code>. Para sincronizar o grafo:
+      <pre>cd app
+php index.php cli/neo4j sync</pre>
+      <p><b>OCR</b> — instale o Tesseract e o Poppler (<code>pdftoppm</code>) para ler PDFs digitalizados.
+         Se não forem encontrados, informe os caminhos nas variáveis de ambiente do servidor
+         <code>OCR_TESSERACT</code> e <code>OCR_PDFTOPPM</code>.</p>
+    </div>
+  </div>
+
+  <!-- Produção -->
+  <div class="panel panel-default">
+    <div class="panel-heading"><h4 class="panel-title">Antes de colocar em produção</h4></div>
+    <div class="panel-body">
+      <ul>
+        <li>Use HTTPS, ajuste os endereços do passo 4 e defina <code>FORCE_HTTPS=1</code> e <code>ALLOWED_HOSTS</code> com o domínio.</li>
+        <li>Mantenha o <code>.env</code> fora da pasta pública (variável <code>IFR_ENV_FILE</code>).</li>
+        <li>Defina senha para o <code>root</code> do banco; a aplicação usa apenas <code>ifracoes_app</code>.</li>
+        <li>Depois que os perfis privilegiados configurarem a verificação em duas etapas, use <code>MFA_ENFORCE=1</code>.</li>
+        <li>Não use o servidor embutido do PHP (<code>php -S</code>): ele ignora o <code>.htaccess</code> e expõe arquivos sensíveis.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Problemas comuns -->
+  <div class="panel panel-default">
+    <div class="panel-heading"><h4 class="panel-title">Problemas comuns</h4></div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Sintoma</th><th>O que verificar</th></tr></thead>
+        <tbody>
+          <tr><td>«Configuração de segurança ausente»</td><td>Falta no <code>.env</code> uma das variáveis <code>JWT_SECRET</code>, <code>APP_ENCRYPTION_KEY</code> ou <code>NEO4J_PASSWORD</code>.</td></tr>
+          <tr><td>«Erro interno do servidor» ou erro 500</td><td>MySQL ligado, dados <code>DB_*</code> corretos e todos os scripts do passo 2 executados. Veja <code>app/application/logs/</code>.</td></tr>
+          <tr><td>Redirecionamentos ou estilos quebrados</td><td>Endereços do passo 4.</td></tr>
+          <tr><td>Não funciona a partir de outro computador por <code>http://</code></td><td>A política de segurança exige HTTPS fora do <code>localhost</code>.</td></tr>
+          <tr><td>Tutor IA não responde</td><td>Ollama em execução e modelo baixado (<code>ollama list</code>). Sem placa de vídeo, a primeira resposta pode demorar.</td></tr>
+          <tr><td>Página antiga depois de uma atualização</td><td>Recarregue com <code>Ctrl+F5</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p>Testes automatizados, na raiz do projeto (a opção <code>--http</code> exige o servidor ligado):</p>
+  <pre>php tests/run_all.php
+php tests/run_all.php --http</pre>
+
+  <!-- Botões de retorno -->
+  <div style="text-align:center; margin-top:20px; padding-bottom:30px">
+    <a href="./welcome.html" class="btn btn-default btn-lg">
+      ← <span data-i18n="start.back_welcome">Voltar ao Início</span>
+    </a>
+    &nbsp;
+    <a href="./login.html" class="btn btn-primary btn-lg">
+      <span data-i18n="start.back_login">Ir para o Login</span> →
+    </a>
+  </div>
+
+</div><!-- /container -->
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="./js/i18n/translations.js?v=40"></script>
+<script src="./js/i18n/i18n.js?v=2"></script>
+</body>
+</html>

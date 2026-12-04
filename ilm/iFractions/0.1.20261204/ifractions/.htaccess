@@ -1,0 +1,48 @@
+# iFrações – Apache Configuration
+# LInE - Free Education, Private Data
+
+# Página inicial: welcome.html (seleção de idioma)
+DirectoryIndex welcome.html index.php index.html
+
+# Desabilita listagem de diretórios
+Options -Indexes -MultiViews
+
+# Charset padrão
+AddDefaultCharset UTF-8
+
+# Nao revelar versoes de servidor/PHP
+ServerSignature Off
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+# Bloqueia acesso direto a arquivos sensíveis (sintaxe Apache 2.4)
+<FilesMatch "(?i)(^\.env.*|\.(sql|log|env|py|bak|old|orig|swp|enc|ini|sh|ps1|lock)|^composer\.json|^package(-lock)?\.json|^README.*\.md|.*\.md|^SETUP_GUIDE.*)$">
+    Require all denied
+</FilesMatch>
+
+# Headers de segurança (hardening) — cobre páginas estáticas + PHP de uma vez.
+# script-src/style-src precisam de 'unsafe-inline' porque o app usa <script>
+# inline e atributos onclick= extensivamente (não foi construído com CSP em
+# mente); ainda assim a CSP bloqueia carregar script/estilo/frame de hosts
+# fora da allowlist abaixo, o que já é uma defesa real contra XSS que tenta
+# carregar payload externo.
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), geolocation=(), payment=(), usb=(), microphone=(self), interest-cohort=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+    # HSTS: só vale (e só é enviado) quando a página vem por HTTPS
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://code.jquery.com https://maxcdn.bootstrapcdn.com https://d3js.org https://unpkg.com; style-src 'self' 'unsafe-inline' https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://unpkg.com; img-src 'self' data: blob:; font-src 'self' https://maxcdn.bootstrapcdn.com data:; media-src 'self' data: blob:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; worker-src 'self' blob:; upgrade-insecure-requests"
+
+    # Páginas .html sempre revalidadas: elas trazem os ?v= dos scripts, então o
+    # navegador nunca fica preso a uma versão antiga do jogo ou dos painéis.
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

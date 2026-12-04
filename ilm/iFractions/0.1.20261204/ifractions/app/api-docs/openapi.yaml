@@ -1,0 +1,542 @@
+openapi: 3.0.3
+info:
+  title: iFrações API
+  description: >
+    API REST central do iFrações (LInE - Laboratório de Informática na Educação, USP).
+    Backend único em PHP/CodeIgniter 3, consumido pela aplicação Web, pelo app Mobile
+    e pelo plugin de integração com o Moodle. Toda a lógica de negócio, autenticação,
+    autorização e validações vivem aqui — os clientes nunca acessam o banco diretamente.
+  version: "1.0.0"
+  contact:
+    name: LInE - USP
+    url: https://www.usp.br/line
+servers:
+  - url: http://localhost/ifracoes_pr/app/index.php/api/v1
+    description: Ambiente local (XAMPP)
+
+tags:
+  - name: Auth
+    description: Registro, login, tokens JWT (access + refresh) e troca de senha
+  - name: Users
+    description: Gestão de usuários (admin)
+  - name: Disciplines
+    description: Disciplinas do professor
+  - name: Classes
+    description: Turmas, matrículas e estatísticas de turma
+  - name: Enrollments
+    description: Transferência e remoção de matrículas
+  - name: Game Results
+    description: Resultados de exercícios dos jogos (circleOne, squareOne, squareTwo)
+  - name: Analytics
+    description: Análise de erros por turma/aluno (professor) ou global (admin)
+  - name: Knowledge Graph
+    description: Grafo de conhecimento e rede bayesiana de erros em cascata
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Access token JWT obtido em /auth/login ou /auth/refresh.
+        Enviar como "Authorization: Bearer <access_token>".
+
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: object, nullable: true }
+        message: { type: string, nullable: true }
+        meta:
+          type: object
+          properties:
+            version: { type: string, example: v1 }
+            timestamp: { type: string, format: date-time }
+
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details: { type: object, nullable: true }
+        meta:
+          type: object
+          properties:
+            version: { type: string }
+            timestamp: { type: string, format: date-time }
+
+    AuthTokens:
+      type: object
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        token_type: { type: string, example: Bearer }
+        expires_in: { type: integer, example: 3600 }
+        user:
+          type: object
+          properties:
+            user_id: { type: integer }
+            email: { type: string }
+            username: { type: string }
+            full_name: { type: string }
+            role: { type: string, enum: [student, professor, admin] }
+
+  responses:
+    Unauthorized:
+      description: Token ausente, inválido, expirado ou tipo incorreto (código UNAUTHORIZED)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Forbidden:
+      description: Autenticado, mas sem permissão para este recurso (código FORBIDDEN)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ValidationError:
+      description: Dados inválidos (código VALIDATION_ERROR)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: Recurso não encontrado (código NOT_FOUND)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: Conflito de estado — duplicado, já existe (código CONFLICT)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Cadastrar novo usuário (aluno ou professor)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, username, password, confirm_password]
+              properties:
+                full_name: { type: string }
+                email: { type: string, format: email }
+                username: { type: string }
+                password: { type: string, format: password, minLength: 8 }
+                confirm_password: { type: string, format: password }
+                role: { type: string, enum: [student, professor], default: student }
+      responses:
+        '201': { description: Criado, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login — emite access token (1h) e refresh token (30 dias)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_input, password]
+              properties:
+                user_input: { type: string, description: "E-mail ou usuário" }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Login realizado com sucesso
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties: { data: { $ref: '#/components/schemas/AuthTokens' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Renova o access token a partir de um refresh token válido (rotação — o antigo é revogado)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties: { refresh_token: { type: string } }
+      responses:
+        '200': { description: Token renovado, content: { application/json: { schema: { $ref: '#/components/schemas/Envelope' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoga o refresh token informado
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { refresh_token: { type: string } }
+      responses:
+        '200': { description: Logout realizado com sucesso }
+
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Troca a senha e revoga todos os refresh tokens ativos do usuário
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_input, current_password, new_password, confirm_password]
+              properties:
+                user_input: { type: string }
+                current_password: { type: string, format: password }
+                new_password: { type: string, format: password, minLength: 8 }
+                confirm_password: { type: string, format: password }
+      responses:
+        '200': { description: Senha alterada com sucesso }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Dados do usuário autenticado
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Lista usuários (admin)
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Users]
+      summary: Cria um usuário (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, username, full_name, password]
+              properties:
+                email: { type: string }
+                username: { type: string }
+                full_name: { type: string }
+                password: { type: string }
+                role: { type: string, enum: [student, professor, admin] }
+      responses:
+        '201': { description: Criado }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    put:
+      tags: [Users]
+      summary: Atualiza um usuário (admin)
+      responses:
+        '200': { description: Atualizado }
+    delete:
+      tags: [Users]
+      summary: Desativa um usuário (admin, não pode desativar a si mesmo)
+      responses:
+        '200': { description: Desativado }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /disciplines:
+    get:
+      tags: [Disciplines]
+      summary: Lista disciplinas (do professor autenticado; admin vê todas)
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Disciplines]
+      summary: Cria uma disciplina (professor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [discipline_name]
+              properties:
+                discipline_name: { type: string }
+                description: { type: string }
+      responses:
+        '201': { description: Criada }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /disciplines/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    put:
+      tags: [Disciplines]
+      summary: Atualiza uma disciplina própria (professor)
+      responses:
+        '200': { description: Atualizada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /classes:
+    get:
+      tags: [Classes]
+      summary: Lista turmas (professor vê as suas; aluno vê as que está matriculado)
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Classes]
+      summary: Cria uma turma (professor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [discipline_id, class_name]
+              properties:
+                discipline_id: { type: integer }
+                class_name: { type: string }
+                description: { type: string }
+                school_year: { type: string }
+                semester: { type: integer, enum: [1, 2] }
+      responses:
+        '201': { description: Criada }
+
+  /classes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    put:
+      tags: [Classes]
+      summary: Atualiza uma turma própria (professor)
+      responses:
+        '200': { description: Atualizada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Classes]
+      summary: Desativa uma turma própria (professor)
+      responses:
+        '200': { description: Desativada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /classes/{id}/students:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Classes]
+      summary: Lista alunos matriculados na turma (professor, dono da turma)
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /classes/{id}/available-students:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Classes]
+      summary: Lista alunos disponíveis para matricular (exclui já matriculados no mesmo ano letivo)
+      responses:
+        '200': { description: OK }
+
+  /classes/{id}/enrollments:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      tags: [Classes]
+      summary: Matricula um ou mais alunos na turma
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                student_ids: { type: array, items: { type: integer } }
+      responses:
+        '201': { description: Matriculado(s) }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /classes/{id}/stats:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [Classes]
+      summary: Estatísticas agregadas da turma (exercícios, acertos, erros, taxa de sucesso)
+      responses:
+        '200': { description: OK }
+
+  /enrollments/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [Enrollments]
+      summary: Transfere um aluno matriculado para outra turma própria
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_class_id]
+              properties: { new_class_id: { type: integer } }
+      responses:
+        '200': { description: Transferido }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Enrollments]
+      summary: Remove (desativa) uma matrícula
+      responses:
+        '200': { description: Removido }
+
+  /game-results:
+    post:
+      tags: [Game Results]
+      summary: Salva o resultado de um exercício (chamado pelos jogos circleOne/squareOne/squareTwo)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                line_game: { type: string, example: circleOne }
+                line_mode: { type: string, example: b }
+                line_oper: { type: string, enum: [plus, minus, mixed, equal] }
+                line_leve: { type: integer }
+                line_resu: { type: string, enum: ['true', 'false'] }
+                line_time: { type: integer, description: "segundos gastos" }
+                line_deta: { type: string, description: "detalhes brutos específicos do jogo" }
+                line_lang: { type: string, example: pt }
+      responses:
+        '201': { description: Salvo }
+
+  /game-results/stats:
+    get:
+      tags: [Game Results]
+      summary: Estatísticas gerais do aluno autenticado (tentativas/acertos/erros)
+      responses:
+        '200': { description: OK }
+
+  /game-results/performance:
+    get:
+      tags: [Game Results]
+      summary: Desempenho do aluno autenticado por jogo
+      responses:
+        '200': { description: OK }
+
+  /game-results/recent:
+    get:
+      tags: [Game Results]
+      summary: Atividades recentes do aluno autenticado
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200': { description: OK }
+
+  /game-results/wrong-exercises:
+    get:
+      tags: [Game Results]
+      summary: Exercícios errados/timeout recentes, com descrição reconstruída para revisão com o Tutor IA
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200': { description: OK }
+
+  /analytics/filters:
+    get:
+      tags: [Analytics]
+      summary: Opções de filtro disponíveis (turmas, anos, alunos, jogos, operadores — e professores, se admin)
+      responses:
+        '200': { description: OK }
+
+  /analytics/class-errors:
+    get:
+      tags: [Analytics]
+      summary: Erros agregados por conceito do grafo de conhecimento, no escopo filtrado
+      parameters:
+        - { name: class_id, in: query, schema: { type: integer } }
+        - { name: school_year, in: query, schema: { type: string } }
+        - { name: semester, in: query, schema: { type: integer } }
+        - { name: student_id, in: query, schema: { type: integer } }
+        - { name: game_name, in: query, schema: { type: string } }
+        - { name: operator, in: query, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /analytics/student-errors:
+    get:
+      tags: [Analytics]
+      summary: Erros e tentativas agregados por aluno, no escopo filtrado
+      responses:
+        '200': { description: OK }
+
+  /analytics/repeated-errors:
+    get:
+      tags: [Analytics]
+      summary: Exercícios em que o mesmo aluno errou mais de uma vez (mesmo jogo/operador/dificuldade)
+      responses:
+        '200': { description: OK }
+
+  /analytics/knowledge-graph:
+    get:
+      tags: [Analytics]
+      summary: Grafo de conhecimento com estatísticas de erro sobrepostas ao escopo filtrado
+      responses:
+        '200': { description: OK }
+
+  /analytics/bayesian-recompute:
+    post:
+      tags: [Analytics]
+      summary: Recalcula a rede bayesiana de erros em cascata para todas as turmas (admin)
+      responses:
+        '200': { description: Recalculado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /knowledge-graph:
+    get:
+      tags: [Knowledge Graph]
+      summary: Nós e arestas do grafo de conhecimento (sem estatísticas de erro)
+      responses:
+        '200': { description: OK }
+
+  /knowledge-graph/bayesian:
+    get:
+      tags: [Knowledge Graph]
+      summary: Rede bayesiana de dependências condicionais entre conceitos
+      parameters:
+        - { name: class_id, in: query, schema: { type: integer }, description: "opcional — sem ele retorna a rede global" }
+      responses:
+        '200': { description: OK }

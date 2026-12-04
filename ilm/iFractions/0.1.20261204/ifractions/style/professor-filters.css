@@ -1,0 +1,27 @@
+/* Páginas do professor com filtro de alunos (Trilha Adaptativa, Histórico de Aprendizagem) */
+body.prof-page { background: #f5f7fa; }
+.prof-page-main { margin-top: 28px; margin-bottom: 48px; }
+.prof-page-header { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid #e3e8ef; }
+.prof-page-header h1 { margin: 0; color: #1b2437; font-size: 26px; font-weight: 700; }
+.prof-page-header p { margin: 6px 0 0; color: #6b778c; }
+
+.filter-panel { border: 1px solid #e3e8ef; border-radius: 12px; box-shadow: 0 2px 8px rgba(16,24,40,.05); }
+.filter-panel .panel-body { padding-bottom: 12px; }
+.filter-panel label { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #607d8b; margin-bottom: 4px; }
+.filter-actions { display: flex; align-items: flex-end; }
+.filter-actions .btn { width: 100%; }
+@media (max-width: 991px) { .filter-panel .col-sm-6, .filter-panel .col-sm-3 { margin-bottom: 8px; } }
+.sf-summary { margin: 10px 0 0; font-size: 13px; color: #607d8b; min-height: 18px; }
+.sf-summary b { color: #1b2437; }
+
+.prof-empty {
+    padding: 36px 20px; text-align: center; color: #6b778c; background: #fff;
+    border: 1px dashed #cfd8e3; border-radius: 12px;
+}
+.prof-empty .glyphicon { display: block; font-size: 30px; color: #9cb4d8; margin-bottom: 10px; }
+.prof-empty b { color: #1b2437; }
+.prof-content { margin-top: 16px; }
+.prof-tabs { overflow-x: auto; white-space: nowrap; margin-top: 16px; }
+.prof-tabs > li { float: none; display: inline-block; }
+.prof-tab-body { margin-top: 12px; }
+.prof-graph-box { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 12px; }

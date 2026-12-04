@@ -1,0 +1,108 @@
+.professor-nav-menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 0;
+}
+
+.professor-nav-menu > li {
+    float: none;
+}
+
+.professor-nav-menu > li > a {
+    white-space: nowrap;
+}
+
+.professor-nav-menu > li.active > a {
+    color: #1565c0 !important;
+    background: #e3f2fd !important;
+}
+
+.professor-nav-menu > li > a:hover,
+.professor-nav-menu > li > a:focus {
+    color: #1565c0 !important;
+}
+
+.professor-nav-dropdown > .dropdown-menu {
+    left: auto;
+    right: 0;
+    min-width: 250px;
+    padding: 6px;
+    border-color: #e3e8ef;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, .12);
+}
+
+.professor-nav-dropdown > .dropdown-menu > li > a {
+    padding: 9px 12px;
+    border-radius: 5px;
+    white-space: normal;
+}
+
+.professor-nav-dropdown > .dropdown-menu > li.active > a {
+    color: #1565c0;
+    background: #e3f2fd;
+}
+
+.professor-student-menu {
+    min-width: 290px;
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.professor-student-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 4px 6px 8px;
+    background: #fff;
+}
+
+.professor-student-menu > li[data-professor-student-entry] > a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .professor-nav-menu > li > a {
+        padding-left: 9px;
+        padding-right: 9px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 767px) {
+    .professor-nav-menu {
+        float: none !important;
+        justify-content: flex-start;
+        margin: 0 -15px;
+    }
+
+    .professor-nav-dropdown > .dropdown-menu {
+        position: static;
+        width: auto;
+        margin: 0 10px 8px;
+        border: 0;
+        box-shadow: none;
+        background: #f5f7fa;
+    }
+
+    .professor-student-menu {
+        max-height: 45vh;
+        min-width: 0;
+    }
+
+    .professor-student-search {
+        background: #f5f7fa;
+    }
+}
+
+/* Submenu do nome do professor (só o Sair): mais estreito que os outros */
+.professor-nav-dropdown > .dropdown-menu.professor-user-menu { min-width: 150px; }
+
+/* Menu com os itens do estudante + Cadastrar/Atualizar: em telas médias cabe numa linha sem os ícones */
+@media (min-width: 768px) and (max-width: 1399px) {
+    .professor-nav-menu > li > a { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+    .professor-nav-menu > li > a > .glyphicon { display: none; }
+}

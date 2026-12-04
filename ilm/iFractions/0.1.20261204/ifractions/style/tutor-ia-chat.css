@@ -1,0 +1,507 @@
+/**
+ * Tutor IA — estilos do widget de chat (botão flutuante + painel deslizante)
+ * LInE - Free Education, Private Data
+ *
+ * Arquivo dedicado e com seletores prefixados (.tutor-ia-*, .chat-*) para não
+ * conflitar com IFractions.css — style/dashboard.css (pré-unificação) NÃO é
+ * usado aqui de propósito, pois redefine seletores genéricos (body, .panel,
+ * .btn-primary, .navbar-default, scrollbar) que já foram removidos das views
+ * em favor de IFractions.css.
+ */
+
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 400px;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.chat-message {
+    margin-bottom: 15px;
+    animation: tutorIaSlideIn 0.3s ease;
+}
+
+.chat-message.student {
+    text-align: right;
+}
+
+.chat-message.ia {
+    text-align: left;
+}
+
+.message-sender {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.message-text {
+    background-color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    display: inline-block;
+    max-width: 80%;
+    word-wrap: break-word;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.chat-message.student .message-text {
+    background-color: #1565c0;
+    color: white;
+}
+
+.chat-input-area {
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-input-area textarea {
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+}
+
+.chat-input-area textarea:focus {
+    border-color: #1565c0;
+    outline: none;
+}
+
+/* Botão "Ouvir" (leitura em voz alta da pista/dica da IA) */
+.tutor-ia-audio-row {
+    margin-top: 6px;
+}
+
+.tutor-ia-audio-btn {
+    border-radius: 12px;
+    padding: 2px 10px;
+    color: #1565c0;
+    border-color: #bbdefb;
+}
+
+.tutor-ia-audio-btn:hover,
+.tutor-ia-audio-btn:focus {
+    color: #fff;
+    background-color: #1565c0;
+    border-color: #1565c0;
+}
+
+.tutor-ia-audio-btn.playing {
+    color: #fff;
+    background-color: #1a237e;
+    border-color: #1a237e;
+}
+
+@keyframes tutorIaSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Botão flutuante + painel deslizante */
+.tutor-ia-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #1565c0;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 12px rgba(21, 101, 192, 0.5);
+    cursor: pointer;
+    z-index: 1050;
+    transition: all 0.2s ease;
+}
+
+.tutor-ia-launcher:hover {
+    background-color: #1a237e;
+    transform: scale(1.05);
+}
+
+.tutor-ia-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 92px;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 480px;
+    max-height: calc(100vh - 140px);
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1050;
+    animation: tutorIaSlideIn 0.2s ease;
+}
+
+.tutor-ia-panel-header {
+    background-color: #1565c0;
+    color: #fff;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.tutor-ia-panel-header button {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tutor-ia-panel .chat-container {
+    flex: 1;
+    height: auto;
+    padding: 12px;
+}
+
+.tutor-ia-processing {
+    padding: 0 12px 8px;
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+}
+
+@media (max-width: 480px) {
+    .tutor-ia-panel {
+        right: 16px;
+        left: 16px;
+        width: auto;
+    }
+}
+
+/* ══ Tutor socrático por erros (tutor-ia.html / professor/tutor) ══════════════════════════════ */
+
+/* lista de erros a superar */
+.tia-errors { margin-bottom: 14px; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 12px; background: #f8fafc; }
+.tia-errors-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #243447; }
+.tia-done { font-size: 12px; font-weight: 600; color: #1e7a3c; background: #e6f4ea; border-radius: 999px; padding: 3px 10px; }
+.tia-errors-hint, .tia-errors-none { margin: 6px 0 0; font-size: 13px; color: #6b778c; }
+.tia-cards { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.tia-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 190px; padding: 10px 14px; text-align: left;
+    background: #fff; border: 1.5px solid #d6dde8; border-radius: 12px; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tia-card:hover { border-color: #1565c0; box-shadow: 0 4px 12px rgba(21,101,192,.18); transform: translateY(-1px); }
+.tia-card.selected { border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21,101,192,.22); }
+.tia-card-label { font-weight: 700; color: #243447; font-size: 14px; }
+.tia-card-meta { font-size: 12px; color: #6b778c; }
+.tia-badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; }
+.tia-badge.pendente { background: #fff3e0; color: #b45309; }
+.tia-badge.em_aprendizagem { background: #e3f2fd; color: #1565c0; }
+.tia-badge.superado { background: #e6f4ea; color: #1e7a3c; }
+
+/* área de entrada: microfone + texto + enviar */
+.tia-chat { height: 62vh; min-height: 420px; }
+.tia-chat .chat-messages { margin-bottom: 10px; }
+.chat-input-area.tia-input { flex-direction: row; align-items: flex-end; gap: 10px; }
+.tia-input textarea { flex: 1; min-height: 46px; max-height: 140px; border-radius: 23px; padding: 11px 18px; resize: none; line-height: 1.35; }
+.tia-send { display: flex; align-items: center; justify-content: center; flex: 0 0 46px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #1565c0; color: #fff; font-size: 18px; cursor: pointer; transition: background .15s, transform .15s; }
+.tia-send:hover:not(:disabled) { background: #0d47a1; transform: scale(1.05); }
+.tia-send:disabled { opacity: .45; cursor: default; }
+
+/* microfone (estilo do Modo Voz do ChatGPT): círculo escuro; ao ouvir, barras que pulsam e um halo; ao falar, o tutor pode ser interrompido */
+.tia-mic { position: relative; flex: 0 0 46px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #1a237e; color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .15s, transform .15s; }
+.tia-mic:hover:not(:disabled) { background: #0d1b5e; transform: scale(1.05); }
+.tia-mic:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+.tia-mic-ico { width: 22px; height: 22px; }
+.tia-mic-bars { display: none; align-items: center; gap: 3px; height: 22px; }
+.tia-mic-bars i { display: block; width: 3px; height: 6px; border-radius: 2px; background: #fff; }
+.tia-mic.listening { background: #ef4444; }
+.tia-mic.listening .tia-mic-ico { display: none; }
+.tia-mic.listening .tia-mic-bars { display: flex; }
+.tia-mic.listening .tia-mic-bars i { animation: tiaWave 0.9s ease-in-out infinite; }
+.tia-mic.listening .tia-mic-bars i:nth-child(2) { animation-delay: .12s; }
+.tia-mic.listening .tia-mic-bars i:nth-child(3) { animation-delay: .24s; }
+.tia-mic.listening .tia-mic-bars i:nth-child(4) { animation-delay: .36s; }
+.tia-mic.listening .tia-mic-bars i:nth-child(5) { animation-delay: .48s; }
+.tia-mic.listening::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(239,68,68,.55); animation: tiaHalo 1.4s ease-out infinite; }
+.tia-mic.speaking { background: #1565c0; }
+.tia-mic.speaking .tia-mic-ico { display: none; }
+.tia-mic.speaking .tia-mic-bars { display: flex; }
+.tia-mic.speaking .tia-mic-bars i { animation: tiaWave 1.1s ease-in-out infinite; }
+.tia-mic.speaking .tia-mic-bars i:nth-child(odd) { animation-delay: .2s; }
+.tia-mic.busy { opacity: .5; cursor: default; }
+.tia-mic.unsupported { background: #9ca3af; }
+@keyframes tiaWave { 0%, 100% { height: 5px; } 50% { height: 20px; } }
+@keyframes tiaHalo { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tia-mic.listening .tia-mic-bars i, .tia-mic.speaking .tia-mic-bars i, .tia-mic.listening::after { animation: none; } }
+
+/* avaliação do raciocínio e superação */
+.tia-eval { margin-top: 4px; font-size: 11px; font-weight: 700; }
+.tia-eval.total { color: #1e7a3c; }
+.tia-eval.parcial { color: #b45309; }
+.tia-eval.insuficiente { color: #b3261e; }
+.chat-message.student .tia-eval { text-align: right; }
+.tia-overcome { margin: 6px 0 14px; padding: 12px 16px; border-radius: 12px; background: #e6f4ea; color: #1e7a3c; font-weight: 600; text-align: center; animation: tutorIaSlideIn .3s ease; }
+
+/* figuras pedagógicas (legenda + pergunta orientadora) */
+.tia-figure { max-width: 92%; padding: 12px 14px; border: 1px solid #e3e8ef; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.06); text-align: left; }
+.tia-figure-art { text-align: center; overflow-x: auto; }
+.tia-figure-art img { max-width: 100%; max-height: 260px; border-radius: 8px; }
+.tia-figure-caption { margin-top: 8px; font-size: 13px; color: #37474f; }
+.tia-figure-question { margin-top: 6px; padding: 7px 10px; border-left: 3px solid #1565c0; background: #e3f2fd; border-radius: 0 8px 8px 0; font-size: 13px; font-weight: 600; color: #1a237e; }
+.tia-figure-source { margin-top: 4px; font-size: 11px; color: #8a94a6; }
+
+@media (max-width: 600px) {
+    .tia-card { min-width: 100%; }
+    .tia-chat { height: 66vh; }
+}
+/* botão para apagar a conversa */
+.tia-toolbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.tia-clear { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; font-size: 12px; font-weight: 600; color: #6b778c; background: #fff;
+    border: 1px solid #d6dde8; border-radius: 50%; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.tia-clear:hover:not(:disabled) { color: #b3261e; border-color: #e6b8b4; background: #fff5f4; }
+.tia-clear:disabled { opacity: .45; cursor: default; }
+/* chatbot mais compacto: largura limitada e altura menor */
+#tutor-ia-page-container { max-width: 940px; margin-left: auto; margin-right: auto; }
+.tia-chat { height: 54vh; min-height: 360px; max-height: 560px; }
+.tia-errors { padding: 10px 12px; margin-bottom: 10px; }
+.tia-card { min-width: 160px; padding: 8px 12px; }
+.tia-figure { max-width: 96%; padding: 8px 10px; }
+.tia-figure-art img { max-height: 220px; }
+.chat-input-area.tia-input { gap: 8px; }
+.tia-mic, .tia-send { flex-basis: 40px; width: 40px; height: 40px; }
+.tia-input textarea { min-height: 40px; padding: 8px 16px; border-radius: 20px; font-size: 13px; }
+.tia-chat .message-text { font-size: 14px; padding: 9px 13px; }
+.tia-card-label { font-size: 13px; }
+.tia-clear.blocked { opacity: .45; cursor: not-allowed; }
+.tia-clear.blocked:hover { color: #6b778c; border-color: #d6dde8; background: #fff; }
+
+/* modo voz da resposta: alternar e ouvir cada mensagem */
+.tia-toolbar { gap: 8px; }
+.tia-voice.on { color: #fff; background: #1565c0; border-color: #1565c0; }
+.tia-voice.on:hover:not(:disabled) { color: #fff; background: #0d47a1; border-color: #0d47a1; }
+.tia-listen { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 4px 0 0 4px; padding: 0; vertical-align: middle;
+    color: #1565c0; background: #fff; border: 1px solid #bbdefb; border-radius: 50%; cursor: pointer; transition: color .15s, background .15s; }
+.tia-listen:hover, .tia-listen:focus-visible { color: #fff; background: #1565c0; outline: none; }
+.tia-listen.playing { color: #fff; background: #1a237e; border-color: #1a237e; }
+/* figura de apoio fixa (o aluno olha enquanto lê e responde) */
+.tia-pinned { margin-bottom: 10px; padding: 8px 12px; border: 1px solid #bbdefb; border-radius: 12px; background: #f8fbff; }
+.tia-pinned[hidden] { display: none; }
+.tia-pinned-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #1a237e; }
+.tia-pinned-toggle { border: 0; background: transparent; color: #1565c0; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.tia-pinned-body { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; max-height: 300px; overflow-y: auto; }
+.tia-pinned-body[hidden] { display: none; }
+.tia-figure-pinned { flex: 1 1 280px; max-width: none; margin: 0; box-shadow: none; }
+.tia-figure-pinned .tia-figure-art svg { max-width: 100%; height: auto; }
+.tia-figure-art svg { max-width: 100%; height: auto; }
+/* painel fixo mais compacto */
+.tia-pinned-body { max-height: 330px; }
+.tia-figure-pinned { padding: 8px 10px; }
+.tia-figure-pinned .tia-figure-art svg { max-height: 150px; width: auto; }
+.tia-figure-pinned .tia-figure-caption { font-size: 12px; margin-top: 4px; }
+.tia-figure-pinned .tia-figure-question { font-size: 12px; padding: 5px 8px; }
+/* ══ Menu lateral à esquerda: Erros para superar + Materiais da disciplina (com páginas) ══ */
+#tutor-ia-page-container { max-width: 1240px; }
+.tia-layout { display: flex; align-items: flex-start; gap: 16px; }
+.tia-side { flex: 0 0 300px; max-width: 300px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px; }
+.tia-main { flex: 1 1 auto; min-width: 0; }
+.tia-menu-sec { margin: 0; padding: 10px 12px; border: 1px solid #e3e8ef; border-radius: 12px; background: #f8fafc; }
+.tia-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; user-select: none; color: #243447; font-size: 13px; }
+.tia-menu-head::after { content: '▾'; color: #6b778c; font-size: 12px; transition: transform .15s; }
+.tia-collapsed .tia-menu-head::after { transform: rotate(-90deg); }
+.tia-collapsed > :not(.tia-menu-head) { display: none; }
+.tia-menu-head:focus-visible { outline: 2px solid #90caf9; outline-offset: 2px; border-radius: 6px; }
+.tia-side .tia-cards { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+.tia-side .tia-card { min-width: 0; width: 100%; }
+.tia-side .tia-errors-head { margin-bottom: 2px; }
+.tia-side .tia-done { font-size: 11px; }
+
+/* materiais e páginas */
+.tia-mat { margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; }
+.tia-mat-title { font-size: 12px; font-weight: 700; color: #243447; line-height: 1.3; }
+.tia-mat-title a { color: #1a237e; text-decoration: none; }
+.tia-mat-title a:hover { text-decoration: underline; }
+.tia-mat-lang { display: inline-block; margin-left: 4px; padding: 0 6px; font-size: 10px; font-weight: 700; color: #6b778c; background: #eef0f4; border-radius: 999px; }
+.tia-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tia-page { display: inline-block; padding: 2px 9px; font-size: 12px; font-weight: 600; color: #1a237e; background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 999px; text-decoration: none; }
+a.tia-page:hover { color: #fff; background: #1565c0; border-color: #1565c0; text-decoration: none; }
+
+@media (max-width: 860px) {
+    .tia-layout { flex-direction: column; }
+    .tia-side { flex: none; max-width: none; width: 100%; position: static; max-height: none; }
+}
+/* «Modo voz» de cada figura: ouvir a explicação, repetir o áudio, ouvir a pergunta */
+.tia-voice-ctl { margin-top: 8px; }
+.tia-vmode { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: #1a237e; background: #fff;
+    border: 1.5px solid #bbdefb; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.tia-vmode:hover, .tia-vmode:focus-visible { background: #e3f2fd; outline: none; }
+.tia-vmode.on { color: #fff; background: #1565c0; border-color: #1565c0; }
+.tia-vopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tia-vopts[hidden] { display: none; }
+.tia-vbtn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: #1a237e; background: #f8fbff;
+    border: 1px solid #bbdefb; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.tia-vbtn:hover, .tia-vbtn:focus-visible { background: #1565c0; color: #fff; outline: none; }
+.tia-vbtn.playing { color: #fff; background: #1a237e; border-color: #1a237e; }
+/* Botão «Modo voz» ao lado da barra de escrita */
+.tia-vconv { flex: 0 0 46px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #e3f2fd; color: #1565c0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s, transform .15s; }
+.tia-vconv:hover { background: #bbdefb; transform: scale(1.05); }
+.tia-vconv.on { background: #1565c0; color: #fff; box-shadow: 0 0 0 3px rgba(21,101,192,.3); }
+.tia-vconv:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+.tia-vconv, .tia-vconv + .tia-send { }
+@media (max-width: 767px) { .tia-vconv { flex-basis: 40px; width: 40px; height: 40px; } }
+/* Figura clicável: o aluno escolhe a figura/exercício sobre o qual vai perguntar */
+.tia-clickable { cursor: pointer; border-radius: 8px; outline-offset: 2px; transition: box-shadow .15s; }
+.tia-clickable:hover, .tia-clickable:focus-visible { box-shadow: 0 0 0 3px #90caf9; outline: none; }
+.tia-fig-selected { box-shadow: 0 0 0 3px #1565c0; border-radius: 8px; }
+
+/* Quadro de orientação do tutor (fora do chat) */
+.tia-note { position: relative; margin: 0 0 10px; padding: 12px 52px 12px 14px; background: #e3f2fd; border-left: 4px solid #1565c0; border-radius: 8px; font-size: 14px; line-height: 1.45; color: #1a237e; }
+.tia-note[hidden] { display: none; }
+.tia-note .tia-listen { position: absolute; top: 8px; right: 8px; }
+
+/* Trilha das 9 etapas da explicação */
+.tia-steps-wrap { margin: 0 0 10px; overflow-x: auto; }
+.tia-steps-wrap[hidden] { display: none; }
+.tia-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; min-width: max-content; }
+.tia-steps li { display: flex; align-items: center; gap: 5px; padding: 4px 10px 4px 5px; border-radius: 16px; background: #f1f5f9; color: #64748b; font-size: 12px; white-space: nowrap; }
+.tia-step-n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #cbd5e1; color: #fff; font-weight: 700; font-size: 11px; }
+.tia-steps li.done { background: #ecfdf5; color: #047857; }
+.tia-steps li.done .tia-step-n { background: #10b981; }
+.tia-steps li.current { background: #1565c0; color: #fff; font-weight: 600; }
+.tia-steps li.current .tia-step-n { background: #fff; color: #1565c0; }
+.tia-note-text { white-space: pre-line; }
+
+/* ══ Alinhamento ao design do sistema (IFractions.css): azul #1a237e → #1565c0, cartões de 12px, botões em pílula ══ */
+.tia-menu-sec, .tia-pinned, .tia-note, .tia-steps-wrap, .tia-errors { background: #fff; border: 1px solid #d9ebff; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
+.tia-steps-wrap { padding: 8px 10px; }
+.tia-menu-head, .tia-errors-head, .tia-pinned-head { color: #1a237e; font-weight: 700; }
+.tia-menu-head { padding-bottom: 6px; border-bottom: 2px solid #dbe7f8; margin-bottom: 8px; }
+.tia-note { border-left: 4px solid #1565c0; background: linear-gradient(135deg, #e3f2fd 0%, #f8fbff 100%); color: #243447; }
+.tia-pinned { background: #f8fbff; }
+.tia-figure { border-color: #d9ebff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
+.tia-figure-question { background: #e3f2fd; border-left-color: #1565c0; color: #1a237e; }
+.chat-messages { background: #f8fbff; border: 1px solid #d9ebff; border-radius: 12px; }
+.message-text { border-radius: 12px; color: #243447; }
+.chat-message.student .message-text { background: linear-gradient(135deg, #1a237e 0%, #1565c0 100%); color: #fff; }
+.chat-input-area textarea { border-color: #bbdefb; }
+.chat-input-area textarea:focus { border-color: #1565c0; box-shadow: 0 0 0 3px rgba(21, 101, 192, .15); }
+.tia-send { background: #1565c0; }
+.tia-steps li { background: #f8fbff; border: 1px solid #d9ebff; color: #546e7a; }
+.tia-step-n { background: #90a4ae; }
+.tia-steps li.done { background: #e8f5e9; border-color: #c8e6c9; color: #2e7d32; }
+.tia-steps li.done .tia-step-n { background: #43a047; }
+.tia-steps li.current { background: linear-gradient(135deg, #1a237e 0%, #1565c0 100%); border-color: #1565c0; color: #fff; }
+.tia-steps li.current .tia-step-n { background: #fff; color: #1565c0; }
+.tia-overcome { background: #e8f5e9; color: #2e7d32; border-radius: 12px; }
+.tia-badge.pendente { background: #fff8e1; color: #ef6c00; }
+.tia-badge.em_aprendizagem { background: #e3f2fd; color: #1565c0; }
+.tia-badge.superado { background: #e8f5e9; color: #2e7d32; }
+.tia-done { background: #e8f5e9; color: #2e7d32; }
+.tia-card { border-color: #d9ebff; border-radius: 12px; }
+/* ══ Design da Trilha das Conquistas (grafo-conhecimento.html#trilha): hero azul, cartões brancos de 12px, trilha numerada ══ */
+.tia-hero { background: linear-gradient(160deg, #2f6cf0 0%, #1d4ed8 60%, #1a3fb8 100%); border-radius: 16px; padding: 18px 22px; margin: 0 0 16px; box-shadow: 0 8px 24px rgba(29, 78, 216, .25); color: #fff; }
+.tia-hero h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.3px; color: #fff; }
+.tia-hero h3 .glyphicon { margin-right: 6px; font-size: 18px; opacity: .9; }
+.tia-hero p { margin: 4px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .9); }
+
+.tia-menu-sec, .tia-pinned, .tia-note, .tia-steps-wrap, .tia-errors, .tia-chat { border: 1px solid #e3e8ef; border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); background: #fff; }
+.tia-chat { padding: 12px; }
+.tia-menu-head, .tia-errors-head, .tia-pinned-head { color: #1b2437; font-weight: 700; border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+.tia-errors-hint, .tia-errors-none { color: #8792a2; }
+
+/* trilha das 9 etapas = cartões numerados como os da Trilha */
+.tia-steps-wrap { padding: 10px; }
+.tia-steps { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.tia-steps li { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; border: 1px solid #e3e8ef; border-radius: 12px; background: #fff; color: #1b2437; font-size: 11px; font-weight: 700; white-space: normal; line-height: 1.2; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.tia-step-n { width: 30px; height: 30px; background: #eef2f7; color: #546e7a; font-size: 13px; font-weight: 800; }
+.tia-steps li.done { background: #fff; border-color: #c8e6c9; color: #1b2437; }
+.tia-steps li.done .tia-step-n { background: #43a047; color: #fff; }
+.tia-steps li.current { background: #f2f7ff; border-color: #2563eb; color: #1b2437; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.tia-steps li.current .tia-step-n { background: #2563eb; color: #fff; }
+.tia-steps-wrap { overflow-x: auto; }
+@media (max-width: 860px) { .tia-steps { grid-template-columns: repeat(9, 92px); } }
+
+.tia-note { background: #f2f7ff; border-left: 4px solid #2563eb; color: #1b2437; }
+.tia-card:hover, .tia-card.selected { border-color: #2563eb; }
+.tia-card.selected { box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+.tia-card-label { color: #1b2437; }
+.tia-figure-question { background: #f2f7ff; border-left-color: #2563eb; color: #1d4ed8; }
+.tia-fig-selected { box-shadow: 0 0 0 3px #2563eb; }
+.chat-messages { background: #fafbfd; border-color: #e3e8ef; }
+.chat-message.student .message-text { background: linear-gradient(160deg, #2f6cf0 0%, #1d4ed8 100%); }
+.tia-send, .tia-vmode.on, .tia-voice.on { background: #2563eb; border-color: #2563eb; }
+.tia-vconv.on { background: #2563eb; }
+
+/* Abertura do tutor em blocos (Conceito · Antes de começar · Explicação · Exemplo · Sua vez) */
+.tia-note { padding: 14px 52px 14px 16px; border-left: 0; background: #fff; }
+.tia-note-text { white-space: normal; display: flex; flex-direction: column; gap: 10px; }
+.tia-sec { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; background: #fafbfd; border: 1px solid #e3e8ef; border-radius: 12px; }
+.tia-sec-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #2563eb; color: #fff; font-weight: 800; font-size: 13px; }
+.tia-sec-b { min-width: 0; font-size: 14px; line-height: 1.5; color: #37474f; }
+.tia-sec-t { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 800; letter-spacing: .01em; color: #1b2437; }
+.tia-sec-b p, .tia-ask p { margin: 0 0 4px; }
+.tia-sec-b p:last-child, .tia-ask p:last-child { margin-bottom: 0; }
+.tia-ask { padding: 10px 14px; border-radius: 12px; background: linear-gradient(160deg, #2f6cf0 0%, #1d4ed8 60%, #1a3fb8 100%); color: #fff; box-shadow: 0 6px 16px rgba(29, 78, 216, .22); }
+.tia-ask b { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.tia-ask p { font-size: 14px; font-weight: 600; }
+
+/* ── Painel "Qualidade do tutor" (professor/direção/admin) — js/tutor-quality.js ───────────── */
+.tq-panel { margin-top: 28px; background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+.tq-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tq-head h4 { margin: 0; font-weight: 700; color: #1a3fb8; }
+.tq-sub { color: #667085; font-size: 13px; margin: 6px 0 12px; }
+.tq-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #eef2f6; color: #475467; }
+.tq-badge.ok { background: #e7f6ec; color: #067647; } .tq-badge.bad { background: #fde8e8; color: #b42318; } .tq-badge.na { background: #eef2f6; color: #667085; }
+.tq-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.tq-card { border: 1px solid #e3e8ef; border-radius: 10px; padding: 10px 12px; background: #f9fafb; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid #cbd5e1; }
+.tq-card.ok { border-top-color: #12b76a; } .tq-card.bad { border-top-color: #f04438; background: #fffafa; }
+.tq-card-label { font-size: 12px; color: #667085; font-weight: 600; }
+.tq-card-value { font-size: 24px; color: #1d2939; line-height: 1.1; }
+.tq-card-target { font-size: 11px; color: #98a2b3; }
+.tq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tq-box { border: 1px solid #e3e8ef; border-radius: 10px; padding: 12px 14px; }
+.tq-box h5 { margin: 0 0 8px; font-size: 13px; color: #2563eb; text-transform: uppercase; letter-spacing: .03em; }
+.tq-box ul { margin: 0; padding-left: 16px; font-size: 13px; color: #344054; } .tq-box li { margin-bottom: 4px; }
+.tq-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 10px; }
+.tq-btn { border: 1px solid #d0d5dd; background: #fff; color: #344054; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tq-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; } .tq-btn:disabled { opacity: .55; cursor: wait; }
+.tq-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 8px 0; }
+.tq-table th { text-align: left; color: #667085; font-weight: 600; border-bottom: 1px solid #e3e8ef; padding: 5px 8px; }
+.tq-table td { border-bottom: 1px solid #f2f4f7; padding: 5px 8px; color: #344054; }
+.tq-trace { border: 1px solid #e3e8ef; border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; } .tq-trace summary { cursor: pointer; }
+@media (max-width: 900px) { .tq-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq-grid { grid-template-columns: 1fr; } }
+
+/* Páginas dos materiais: botão que pede a explicação do conteúdo (vai para o quadro de orientação) */
+button.tia-page { cursor: pointer; font-family: inherit; }
+button.tia-page:hover:not(:disabled), button.tia-page.tia-page-on { color: #fff; background: #1565c0; border-color: #1565c0; }
+button.tia-page:disabled { opacity: .55; cursor: wait; }
+.tia-note-loading { margin: 0; color: #667085; font-size: 13.5px; }
+
+/* Texto do tutor no chat — design do sistema (cartão branco, borda #e3e8ef, acento #2563eb), igual ao quadro de orientação */
+.chat-message.ia .message-text { background: #fff; border: 1px solid #e3e8ef; border-left: 4px solid #2563eb; border-radius: 12px; color: #1d2939; line-height: 1.55; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.chat-message.ia .message-sender { color: #1a3fb8; font-weight: 700; letter-spacing: .01em; }
+.chat-message.ia .message-text.tia-plain b { color: #1a3fb8; }
+.chat-message.ia .message-text.tia-rich { padding: 12px 14px; }
+.chat-message.ia .message-text.tia-rich .tia-sec { margin-bottom: 8px; }
+.chat-message.ia .message-text.tia-rich .tia-sec:last-child { margin-bottom: 0; }
+/* Mostrar/esconder a explicação (quadro de orientação) */
+.tia-note-toggle { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 4px 12px; border: 1px solid #bbdefb; border-radius: 999px; background: #e3f2fd; color: #1a3fb8; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.tia-note-toggle:hover { background: #2563eb; border-color: #2563eb; color: #fff; }
+.tia-note-toggle:focus-visible { outline: 3px solid #90caf9; outline-offset: 2px; }
+/* «Esconder explicação»: o atributo hidden precisa vencer o display:flex de .tia-note-text e o do botão de ouvir */
+.tia-note-text[hidden], .tia-note .tia-listen[hidden] { display: none !important; }
+.tia-note-collapsed { padding-bottom: 8px; }
+.tia-note-collapsed .tia-note-toggle { margin-bottom: 0; }

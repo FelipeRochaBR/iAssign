@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grafo de Conhecimento - iFrações</title>
+    <link rel="stylesheet" href="./style/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="./style/IFractions.css">
+    <style>
+        body { background: #f4f6f8; }
+        .graph-wrap {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            overflow: hidden;
+        }
+        .graph-wrap svg { background: #fafafa; display: block; }
+        .kg-node { cursor: pointer; }
+        .kg-node:hover circle { filter: brightness(1.15); }
+        #node-info-panel {
+            display: none;
+            position: fixed;
+            right: 16px;
+            top: 80px;
+            width: 270px;
+            z-index: 100;
+            box-shadow: 0 4px 14px rgba(0,0,0,.18);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .tab-content-area { min-height: 500px; }
+        .nav-tabs > li > a { color: #546e7a; font-weight: 500; }
+        .nav-tabs > li.active > a { color: #1565c0; border-top: 3px solid #1565c0; }
+        #kg-container, #error-container {
+            width: 100%; height: 560px;
+        }
+        @media (min-width: 768px) and (max-width: 1199px) {
+            #main-menu > li > a { padding-left: 8px; padding-right: 8px; font-size: 13px; }
+        }
+        #main-menu > li.active > a { color: #1565c0; background: #e3f2fd; }
+        .hist-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+        .hist-tab { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 1px solid #e3e8ef;
+                    border-radius: 12px; padding: 12px 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+        .hist-tab:hover { border-color: #9cc0f5; }
+        .hist-tab.active { border-color: #2563eb; background: #f2f7ff; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+        .hist-tab > .glyphicon { width: 34px; height: 34px; border-radius: 50%; background: #eef2f7; display: grid; place-items: center; color: #546e7a; flex: none; }
+        .hist-tab.active > .glyphicon { background: #2563eb; color: #fff; }
+        .hist-tab b { display: block; font-size: 14px; color: #1b2437; }
+        .hist-tab small { display: block; font-size: 12px; color: #8792a2; }
+        @media (max-width: 600px) { .hist-nav { grid-template-columns: minmax(0, 1fr); } }
+        .spinner { display: inline-block; animation: spin .8s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<!-- Seletor de idioma flutuante -->
+<div style="position:fixed;top:0;right:0;z-index:999;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:0 0 0 8px">
+    <a href="javascript:void(0)" onclick="switchLang('pt')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇧🇷</a>
+    <a href="javascript:void(0)" onclick="switchLang('en')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇺🇸</a>
+    <a href="javascript:void(0)" onclick="switchLang('fr')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇫🇷</a>
+    <a href="javascript:void(0)" onclick="switchLang('es')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇪🇸</a>
+    <a href="javascript:void(0)" onclick="switchLang('it')" style="color:rgba(255,255,255,.7);font-size:17px;text-decoration:none;margin:0 2px">🇮🇹</a>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-default navbar-fixed-top">
+    <div class="container">
+        <div class="navbar-header">
+            <span class="navbar-brand ifr-brand">iFractions game :: by LInE</span>
+        </div>
+        <ul class="nav navbar-nav navbar-right" id="main-menu">
+            <li><a href="./index.html">
+                <span class="glyphicon glyphicon-play"></span>
+                <span data-i18n="graph.play">Jogar</span>
+            </a></li>
+            <li id="gen-link" style="display:none"><a href="./index.html#gerar" title="Gera exercícios do jogo a partir da sua Trilha das Conquistas">
+                <span class="glyphicon glyphicon-plus-sign"></span>
+                <span data-i18n="nav.generate_exercise">Gerar novos exercícios</span>
+            </a></li>
+            <li data-section="trilha" id="trail-menu" class="dropdown"><a href="#trilha" id="trail-toggle" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                <span class="glyphicon glyphicon-road"></span>
+                <span data-i18n="nav.trail">Trilha das Conquistas</span> <span class="caret"></span>
+            </a>
+                <ul class="dropdown-menu trail-submenu" aria-label="Trilha das Conquistas">
+                    <li data-trail="etapas"><a href="#trilha/etapas"><span class="sub-n">1</span><span class="sub-t"><b>Conceitos e etapas</b></span></a></li>
+                    <li data-trail="estado"><a href="#trilha/estado"><span class="sub-n">2</span><span class="sub-t"><b>Estado da aprendizagem</b></span></a></li>
+                    <li data-trail="percurso"><a href="#trilha/percurso"><span class="sub-n">3</span><span class="sub-t"><b>Percurso personalizado</b></span></a></li>
+                    <li data-trail="proxima"><a href="#trilha/proxima"><span class="sub-n">4</span><span class="sub-t"><b>Próxima aprendizagem</b></span></a></li>
+                    <li data-trail="atividade"><a href="#trilha/atividade"><span class="sub-n">5</span><span class="sub-t"><b>Atividade recomendada</b></span></a></li>
+                    <li data-trail="seguintes"><a href="#trilha/seguintes"><span class="sub-n">6</span><span class="sub-t"><b>Etapas seguintes</b></span></a></li>
+                    <li data-trail="ajuste"><a href="#trilha/ajuste"><span class="sub-n">7</span><span class="sub-t"><b>Ajuste da trilha</b></span></a></li>
+                </ul>
+            </li>
+            <li data-section="erros"><a href="#erros">
+                <span class="glyphicon glyphicon-stats"></span>
+                <span data-i18n="nav.error_analysis">Análise de erros</span>
+            </a></li>
+            <li data-section="historico"><a href="#historico">
+                <span class="glyphicon glyphicon-time"></span>
+                <span data-i18n="nav.learning_history">Histórico de Aprendizagem</span>
+            </a></li>
+            <li id="tutor-link" style="display:none"><a href="./tutor-ia.html">
+                <span class="glyphicon glyphicon-comment"></span>
+                <span data-i18n="nav.tutor_ia">Tutor IA</span>
+            </a></li>
+            <li id="dashboard-link" style="display:none">
+                <a href="#" id="dash-link">
+                    <span class="glyphicon glyphicon-th-large"></span>
+                    <span data-i18n="nav.dashboard">Dashboard</span>
+                </a>
+            </li>
+            <li><a href="javascript:doLogout()">
+                <span class="glyphicon glyphicon-log-out"></span>
+                <span data-i18n="graph.logout">Sair</span>
+            </a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container" style="margin-top: 72px; margin-bottom: 50px;">
+
+    <!-- As seções são escolhidas pelo menu geral (navbar): #trilha, #erros, #historico -->
+    <div class="tab-content tab-content-area" style="margin-top:0; padding:0">
+
+        <!-- Trilha adaptativa: BKT + Graph KT + Llama (React) -->
+        <div class="tab-pane" id="tab-gkt">
+            <div style="padding:12px 0">
+                <div id="gkt-root"></div>
+            </div>
+        </div>
+
+        <!-- Histórico de Aprendizagem: dois grafos de conhecimento, cada um no seu menu -->
+        <div class="tab-pane active" id="tab-kg">
+            <header class="hist-hero">
+                <h3><span class="glyphicon glyphicon-time" aria-hidden="true"></span> Histórico de Aprendizagem</h3>
+                <p>Conceitos, erros cometidos e pré-requisitos para revisar.</p>
+            </header>
+            <nav class="hist-nav" role="tablist" aria-label="Grafos de conhecimento">
+                <button type="button" role="tab" class="hist-tab active" data-hist="conceitos" aria-selected="true">
+                    <span class="glyphicon glyphicon-th"></span>
+                    <span><b>Mapa de conceitos</b><small>conceitos, erros cometidos e pré-requisitos</small></span>
+                </button>
+                <button type="button" role="tab" class="hist-tab" data-hist="percurso" aria-selected="false">
+                    <span class="glyphicon glyphicon-map-marker"></span>
+                    <span><b>Mapa do percurso</b></span>
+                </button>
+            </nav>
+
+            <!-- Mapa do percurso (antes na Trilha Adaptativa) -->
+            <div class="hist-pane" id="hist-percurso" style="display:none">
+                <div id="hist-map-root"></div>
+            </div>
+
+            <!-- Mapa de conceitos -->
+            <div class="hist-pane" id="hist-conceitos">
+            <div class="row" style="margin:0">
+                <div class="col-md-12" style="padding:0">
+                    <div class="graph-wrap">
+                        <div id="kg-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="kg-learning-order" class="kg-order" aria-live="polite"></div>
+            <div class="alert alert-info" style="margin-top:12px; font-size:12px">
+                <b>Dica:</b> Arraste os nós para reorganizar. Clique num conceito ou pré-requisito para ver só ele e o que precisa aprender antes (clique no fundo para ver todos).
+                Losangos vermelhos são erros cometidos, ligados ao conceito de origem; o anel laranja tracejado
+                marca um conceito que é pré-requisito de outro e ainda não foi dominado. Use a rolagem do mouse para zoom.
+            </div>
+            </div><!-- /hist-conceitos -->
+        </div>
+
+        <!-- Análise de erros: 7 itens + análise por conceito (js/grafos/error-analysis.js) -->
+        <div class="tab-pane" id="tab-errors">
+            <div class="gkt" style="padding:12px 0 0"><div id="ea-root"></div></div>
+
+        <!-- 6 + 7 (visão geral): diagnóstico pedagógico e recomendações do Llama -->
+        <div id="tab-diag" class="gkt">
+            <div class="gkt-card ea-sec">
+                <h4><span class="ea-num">6–7</span> Diagnóstico pedagógico da IA e recomendações <small>visão geral de todos os conceitos</small></h4>
+                <div id="diag-controls" style="margin-bottom:14px"></div>
+                <div id="diag-content">
+                    <div class="alert alert-info">Carregando diagnóstico...</div>
+                </div>
+                <div id="admin-suggestions-panel" style="display:none; margin-top:24px">
+                    <h4>Sugestões de relações do grafo (revisão pendente)</h4>
+                    <button type="button" class="btn btn-sm btn-default" onclick="generateSuggestions()">
+                        <span class="glyphicon glyphicon-refresh"></span> Gerar novas sugestões (LLM)
+                    </button>
+                    <div id="suggestions-list" style="margin-top:12px"></div>
+                </div>
+            </div>
+            <p class="gkt-muted" style="font-size:12px">
+                Os números vêm do BKT e do Graph KT, a partir das suas respostas nos jogos. A IA (Llama) não calcula
+                estatística: só interpreta o que já foi calculado.
+            </p>
+        </div>
+        </div><!-- /tab-errors -->
+
+    </div><!-- /tab-content -->
+
+</div><!-- /container -->
+
+<!-- Painel flutuante de info do nó -->
+<div id="node-info-panel"></div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="./js/i18n/translations.js?v=30"></script>
+<script src="./js/i18n/i18n.js?v=2"></script>
+<script src="./js/navbar-toggle.js"></script>
+<script src="./js/grafos/knowledge-graph-d3.js?v=8"></script>
+<link rel="stylesheet" href="./style/graph-kt.css?v=16">
+<link rel="stylesheet" href="./style/ifr-charts.css?v=1">
+<script src="./js/charts/ifr-charts.js?v=2"></script>
+<script src="./js/grafos/error-analysis.js?v=2"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="./js/trail-stages.js?v=5"></script>
+<script src="./js/graph-kt-app.js?v=24"></script>
+
+<script>
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+(function() {
+    // A autenticação é via sessão PHP. Verificamos fazendo uma chamada ao API.
+    fetch('./app/index.php/api/knowledge_graph/graph', {credentials:'include'})
+        .then(r => {
+            if (r.status === 401 || r.status === 403) {
+                window.location.href = './login.html';
+            }
+        }).catch(() => {}); // offline: deixa continuar
+})();
+
+// Lê user_data do localStorage para navegação
+var _ud = {};
+try { _ud = JSON.parse(localStorage.getItem('user_data') || '{}'); } catch(e) {}
+
+// Link de dashboard por papel
+var _dashByRole = {
+    professor: './app/index.php/professor/dashboard',
+    admin: './app/index.php/admin/dashboard',
+    super_admin: './app/index.php/admin/dashboard',
+    diretor_pedagogico: './app/index.php/diretor/dashboard',
+    student: './app/index.php/student/dashboard'
+};
+if (_dashByRole[_ud.role]) {
+    document.getElementById('dashboard-link').style.display = '';
+    document.getElementById('dash-link').href = _dashByRole[_ud.role];
+}
+// A página tutor-ia.html é do estudante; o professor usa o tutor do aluno em professor/tutor (menu do professor).
+if (_ud.role === 'student') {
+    document.getElementById('tutor-link').style.display = '';
+}
+// Exercícios do jogo são do próprio usuário (api/graph_kt/game_exercises): estudante e professor
+if (_ud.role === 'student' || _ud.role === 'professor') {
+    document.getElementById('gen-link').style.display = '';
+}
+
+function doLogout() {
+    fetch('./app/index.php/auth/logout', {method:'POST', credentials:'include'})
+        .finally(() => { localStorage.removeItem('user_data'); window.location.href='./login.html'; });
+}
+
+// ─── Seções (menu geral) ───────────────────────────────────────────────────────
+var tabLoaded = {};
+var classId   = new URLSearchParams(window.location.search).get('class_id');
+
+// item do menu → painel + o que carregar (só na primeira vez)
+var SECTIONS = {
+    trilha:    { pane: 'tab-gkt',    tabs: ['gkt'] },
+    erros:     { pane: 'tab-errors', tabs: ['errors', 'diag'] },
+    historico: { pane: 'tab-kg',     tabs: [] }   // os grafos carregam pelo submenu (showHist)
+};
+var histSub = 'conceitos';
+
+// Histórico de Aprendizagem: dois menus, um para cada grafo de conhecimento
+function showHist(sub) {
+    histSub = sub === 'percurso' ? 'percurso' : 'conceitos';
+    document.querySelectorAll('.hist-tab').forEach(function (b) {
+        var on = b.getAttribute('data-hist') === histSub;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.getElementById('hist-conceitos').style.display = histSub === 'conceitos' ? '' : 'none';
+    document.getElementById('hist-percurso').style.display = histSub === 'percurso' ? '' : 'none';
+    activateTab(histSub === 'conceitos' ? 'kg' : 'hist-map'); // só na primeira vez, já visível
+}
+document.querySelectorAll('.hist-tab').forEach(function (b) {
+    b.addEventListener('click', function () { showHist(b.getAttribute('data-hist')); });
+});
+
+// Mapa do percurso (React): grafo de rastreamento individual do usuário logado
+function initHistMap() {
+    if (!window.GraphKT || !GraphKT.mountStudentMap) {
+        document.getElementById('hist-map-root').innerHTML = '<div class="alert alert-warning">Não foi possível carregar o React (sem internet?).</div>';
+        return;
+    }
+    GraphKT.mountStudentMap('hist-map-root', {
+        apiBase: './app/index.php/api/graph_kt/',
+        audience: _ud.role === 'student' ? 'student' : 'professor'
+    });
+}
+var DEFAULT_SECTION = 'historico';
+
+function activateTab(name) {
+    if (tabLoaded[name]) return;
+    tabLoaded[name] = true;
+    if (name === 'kg')     initNeo4jGraphTab();
+    if (name === 'errors' && typeof initErrorAnalysis === 'function') initErrorAnalysis();
+    if (name === 'diag')   initDiagnosticTab();
+    if (name === 'gkt')    initGraphKtTab();
+    if (name === 'hist-map') initHistMap();
+}
+
+function showSection(name) {
+    var sub = null;
+    var trailSub = null;
+    if (name.indexOf('trilha/') === 0) { trailSub = name.split('/')[1]; name = 'trilha'; } // submenu da Trilha adaptativa
+    if (name === 'historico-percurso') { name = 'historico'; sub = 'percurso'; } // atalho vindo da Trilha
+    if (!SECTIONS[name]) name = DEFAULT_SECTION;
+    Object.keys(SECTIONS).forEach(function(key) {
+        document.getElementById(SECTIONS[key].pane).classList.toggle('active', key === name);
+    });
+    document.querySelectorAll('#main-menu li[data-section]').forEach(function(li) {
+        li.classList.toggle('active', li.getAttribute('data-section') === name);
+    });
+    SECTIONS[name].tabs.forEach(activateTab);
+    if (name === 'trilha') markTrailSub(trailSub);
+    if (name === 'historico') showHist(sub || histSub);
+}
+
+// Submenu da Trilha adaptativa (estudante): marca o item aberto; o painel React lê o mesmo endereço (#trilha/<aba>)
+function markTrailSub(key) {
+    var cur = key || 'etapas';
+    document.querySelectorAll('#trail-menu .trail-submenu li').forEach(function (li) {
+        li.classList.toggle('active', li.getAttribute('data-trail') === cur);
+    });
+}
+// Professor/direção/admin veem a turma, sem as abas do estudante: o item vira um link simples
+if (_ud.role !== 'student') {
+    var tt = document.getElementById('trail-toggle');
+    if (tt) { tt.removeAttribute('data-toggle'); tt.classList.remove('dropdown-toggle'); var cr = tt.querySelector('.caret'); if (cr) cr.remove(); }
+    var tm = document.querySelector('#trail-menu .trail-submenu'); if (tm) tm.remove();
+}
+window.addEventListener('hashchange', function() {
+    showSection(window.location.hash.replace('#', ''));
+    window.scrollTo(0, 0);
+});
+
+// Trilha adaptativa (React): estudante vê o próprio mapa; professor/direção/admin, a turma.
+function initGraphKtTab() {
+    if (!window.GraphKT) {
+        document.getElementById('gkt-root').innerHTML = '<div class="alert alert-warning">Não foi possível carregar o React (sem internet?).</div>';
+        return;
+    }
+    var cfg = { apiBase: './app/index.php/api/graph_kt/', gameUrl: './index.html', tutorUrl: './tutor-ia.html', histUrl: '#historico-percurso' };
+    if (_ud.role === 'student') {
+        GraphKT.mountStudent('gkt-root', Object.assign(cfg, { audience: 'student', externalMenu: true }));
+    } else {
+        GraphKT.mountClass('gkt-root', cfg);
+    }
+}
+
+// Rótulos do grafo são desenhados via D3, sem data-i18n — re-renderiza a aba
+// já carregada ao trocar idioma.
+function switchLang(lang) {
+    i18n.setLang(lang);
+    if (tabLoaded.kg)    initNeo4jGraphTab();
+}
+
+// Mapa de Conceitos — antes MySQL (initKnowledgeGraphTab), agora Neo4j: um só
+// fetch já traz conceitos + pré-requisitos (DEPENDE_DE) + domínio (DOMINA) +
+// erros cometidos (Erro/ORIGEM_EM), sem precisar combinar 3 chamadas como antes.
+function initNeo4jGraphTab() {
+    const t = window.i18n ? window.i18n.t : (key => key);
+    document.getElementById('kg-container').innerHTML = `<div class="alert alert-info" style="margin:20px">${t('graph.loading_concept_map')}</div>`;
+    const loadGraph = url => fetch(url, { credentials: 'include' }).then(async response => {
+        let result;
+        try {
+            result = await response.json();
+        } catch (e) {
+            throw new Error(`Resposta inválida da API (HTTP ${response.status})`);
+        }
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || `Erro HTTP ${response.status}`);
+        }
+        return result;
+    });
+
+    loadGraph('./app/index.php/api/neo4j_tutor/graph')
+        .catch(() => loadGraph('./app/index.php/api/knowledge_graph/graph'))
+        .then(resp => {
+            document.getElementById('kg-container').innerHTML = '';
+            renderKnowledgeGraph('kg-container', resp.data.nodes, resp.data.edges, null, resp.data.mastery,
+                resp.data.error_nodes, resp.data.error_edges, resp.data.graph_kt);
+        })
+        .catch(e => {
+            document.getElementById('kg-container').innerHTML = `<div class="alert alert-danger" style="margin:20px">${t('graph.network_error_prefix')}${escapeHtml(e.message)}</div>`;
+        });
+}
+
+// ─── Diagnóstico IA ──────────────────────────────────────────────────────────
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+}
+
+function diagScope() {
+    if (_ud.role === 'student') return {scope_type: 'student'};
+    if (classId) return {scope_type: 'class', scope_id: classId};
+    if (['admin', 'super_admin', 'diretor_pedagogico'].includes(_ud.role)) return {scope_type: 'system'};
+    return {scope_type: 'class', scope_id: ''}; // professor sem turma selecionada
+}
+
+function renderDiagControls() {
+    const scope = diagScope();
+    const box = document.getElementById('diag-controls');
+    if (scope.scope_type === 'class' && !scope.scope_id) {
+        box.innerHTML = '<div class="alert alert-warning">Abra esta página a partir de uma turma específica (?class_id=) para gerar um diagnóstico de turma.</div>';
+        return;
+    }
+    box.innerHTML = `
+        <button type="button" class="btn btn-primary btn-sm" id="diag-refresh-btn">
+            <span class="glyphicon glyphicon-refresh"></span> Gerar/Atualizar diagnóstico
+        </button>
+        <span style="font-size:12px;color:#888;margin-left:8px" id="diag-meta"></span>`;
+    document.getElementById('diag-refresh-btn').addEventListener('click', () => loadDiagnostic(true));
+}
+
+function loadDiagnostic(force) {
+    const scope = diagScope();
+    if (scope.scope_type === 'class' && !scope.scope_id) return;
+    const content = document.getElementById('diag-content');
+    content.innerHTML = '<div class="alert alert-info"><span class="spinner glyphicon glyphicon-refresh"></span> Gerando diagnóstico com IA (pode levar até um minuto)...</div>';
+
+    const params = Object.assign({action: 'diagnostic'}, scope);
+    if (force) params.force = 'true';
+
+    apiFetch(params).then(resp => {
+        if (!resp.success) {
+            const isUnavailable = (resp.error && resp.error.code === 'LLM_UNAVAILABLE') || /indispon/i.test(resp.message || '');
+            content.innerHTML = `<div class="alert alert-${isUnavailable ? 'warning' : 'danger'}">${escapeHtml(resp.message || (resp.error && resp.error.message) || 'Erro ao gerar diagnóstico')}</div>`;
+            return;
+        }
+        const d = resp.data;
+        const meta = document.getElementById('diag-meta');
+        if (meta) meta.textContent = d.cached ? `(em cache, gerado em ${d.generated_at})` : `(gerado agora, ${d.model_used || ''})`;
+        content.innerHTML = `
+            <h4>Diagnóstico</h4>
+            <p style="white-space:pre-wrap">${d.diagnosis ? escapeHtml(d.diagnosis) : '<em>Sem diagnóstico disponível ainda.</em>'}</p>
+            ${d.recommendations ? `<h4>Recomendações</h4><p style="white-space:pre-wrap">${escapeHtml(d.recommendations)}</p>` : ''}`;
+    }).catch(e => {
+        content.innerHTML = `<div class="alert alert-danger">Erro de rede: ${escapeHtml(e.message)}</div>`;
+    });
+}
+
+function initDiagnosticTab() {
+    renderDiagControls();
+    loadDiagnostic(false);
+    if (_ud.role === 'admin') {
+        document.getElementById('admin-suggestions-panel').style.display = '';
+        loadSuggestions();
+    }
+}
+
+function loadSuggestions() {
+    apiFetch({action: 'relationship-suggestions', status: 'pending'}).then(resp => {
+        const box = document.getElementById('suggestions-list');
+        if (!resp.success) { box.innerHTML = `<div class="alert alert-danger">${escapeHtml(resp.message)}</div>`; return; }
+        const rows = resp.data || [];
+        if (rows.length === 0) { box.innerHTML = '<div class="alert alert-success" style="margin-top:8px">Nenhuma sugestão pendente.</div>'; return; }
+        box.innerHTML = rows.map(s => `
+            <div class="panel panel-default" style="margin-top:8px">
+                <div class="panel-body" style="padding:10px 14px">
+                    <b>${escapeHtml(s.source_label)}</b> &rarr; <b>${escapeHtml(s.target_label)}</b>
+                    <span class="badge">${escapeHtml(s.relationship_type || 'related')}</span>
+                    <span style="font-size:11px;color:#888">confiança: ${s.confidence != null ? Math.round(s.confidence*100)+'%' : '—'}</span>
+                    <p style="font-size:12px;color:#555;margin:6px 0">${escapeHtml(s.rationale || '')}</p>
+                    <button class="btn btn-xs btn-success" onclick="reviewSuggestion(${Number(s.id)}, 'approve')">Aprovar</button>
+                    <button class="btn btn-xs btn-danger" onclick="reviewSuggestion(${Number(s.id)}, 'reject')">Rejeitar</button>
+                </div>
+            </div>`).join('');
+    });
+}
+
+function generateSuggestions() {
+    fetch('./app/index.php/api/knowledge_graph/relationship_suggestions', {method: 'POST', credentials: 'include'})
+        .then(r => r.json())
+        .then(resp => {
+            alert(resp.success ? (resp.message + ': ' + (resp.data.suggestions_created || 0) + ' nova(s)') : resp.message);
+            loadSuggestions();
+        });
+}
+
+function reviewSuggestion(id, action) {
+    fetch(`./app/index.php/api/knowledge_graph/${action}_suggestion?id=${id}`, {method: 'POST', credentials: 'include'})
+        .then(r => r.json())
+        .then(() => loadSuggestions());
+}
+
+// Abre a seção indicada no endereço (#trilha, #erros, #historico) ou o Histórico
+document.addEventListener('DOMContentLoaded', function() {
+    showSection(window.location.hash.replace('#', ''));
+});
+</script>
+</body>
+</html>

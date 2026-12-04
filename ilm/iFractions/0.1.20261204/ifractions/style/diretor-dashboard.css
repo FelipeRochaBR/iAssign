@@ -1,0 +1,96 @@
+/**
+ * Painel do Diretor Pedagógico
+ * LInE - Free Education, Private Data
+ * Prefixo .dir-* para não conflitar com IFractions.css / Bootstrap.
+ */
+:root {
+    --dir-bg: #f4f6f8;
+    --dir-card: #ffffff;
+    --dir-border: #dde3ea;
+    --dir-text: #263238;
+    --dir-muted: #78909c;
+    --dir-primary: #1565c0;
+    --dir-good: #2e7d32;
+    --dir-warn: #ef6c00;
+    --dir-bad: #c62828;
+    --dir-bar: #90caf9;
+}
+
+.dir-body { background: var(--dir-bg); color: var(--dir-text); }
+.dir-main { margin-top: 10px; margin-bottom: 50px; }
+
+.dir-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 10px 0 18px; }
+.dir-header h1 { margin: 0 0 4px; font-size: 26px; }
+.dir-header p { margin: 0; }
+.dir-filters { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.dir-filters .form-group { margin: 0; }
+.dir-filters label { display: block; font-size: 11px; color: var(--dir-muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+.dir-filters select { min-width: 170px; }
+
+/* Indicadores */
+.dir-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+@media (max-width: 991px) { .dir-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .dir-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dir-kpi { display: block; background: var(--dir-card); border: 1px solid var(--dir-border); border-radius: 10px; padding: 14px 16px; color: inherit; }
+.dir-kpi-link:hover, .dir-kpi-link:focus { text-decoration: none; border-color: var(--dir-primary); color: inherit; }
+.dir-kpi-label { font-size: 12px; color: var(--dir-muted); line-height: 1.3; min-height: 2.6em; }
+.dir-kpi-value { font-size: 28px; font-weight: 700; color: var(--dir-primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.dir-kpi-sub { font-size: 12px; color: var(--dir-muted); }
+.dir-kpi.alert-state .dir-kpi-value { color: var(--dir-warn); }
+.trend-up { color: var(--dir-good); font-weight: 600; }
+.trend-down { color: var(--dir-bad); font-weight: 600; }
+.trend-flat { color: var(--dir-muted); }
+
+/* Abas e cartões */
+.dir-tab-content { padding-top: 16px; }
+.dir-card { background: var(--dir-card); border: 1px solid var(--dir-border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.dir-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dir-card-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.dir-note { font-size: 12px; color: var(--dir-muted); margin: 8px 0 0; }
+.dir-search { max-width: 240px; }
+.dir-empty { color: var(--dir-muted); padding: 18px 0; text-align: center; }
+.dir-card .table { margin-bottom: 0; }
+.dir-card .table th { font-size: 12px; color: var(--dir-muted); font-weight: 600; border-bottom-width: 1px; white-space: nowrap; }
+.dir-card .table td { vertical-align: middle; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--dir-primary); }
+th.sorted-asc::after { content: " ▲"; font-size: 9px; }
+th.sorted-desc::after { content: " ▼"; font-size: 9px; }
+
+/* Barra de taxa de acerto */
+.rate { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.rate-track { flex: 1; height: 8px; background: #eceff1; border-radius: 4px; overflow: hidden; }
+.rate-fill { height: 100%; border-radius: 4px; }
+.rate-val { font-weight: 600; width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.rate-good { background: var(--dir-good); } .txt-good { color: var(--dir-good); }
+.rate-mid  { background: var(--dir-warn); } .txt-mid  { color: var(--dir-warn); }
+.rate-bad  { background: var(--dir-bad); }  .txt-bad  { color: var(--dir-bad); }
+
+/* Gráfico semanal (SVG) */
+.dir-chart { width: 100%; height: 260px; }
+.dir-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dir-chart .axis text { font-size: 11px; fill: var(--dir-muted); }
+.dir-chart .grid line { stroke: #eceff1; }
+.dir-chart .bar { fill: var(--dir-bar); }
+.dir-chart .bar:hover { fill: #64b5f6; }
+.dir-chart .line { fill: none; stroke: var(--dir-primary); stroke-width: 2.5; }
+.dir-chart .dot { fill: #fff; stroke: var(--dir-primary); stroke-width: 2; }
+.dir-legend { font-size: 12px; color: var(--dir-muted); display: flex; gap: 14px; }
+.sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.sw-bar { background: var(--dir-bar); }
+.sw-line { background: var(--dir-primary); height: 3px; }
+
+/* Tipos de erro (barras horizontais) */
+.err-row { margin-bottom: 12px; }
+.err-row .err-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px; }
+.err-row .rate-track { height: 10px; }
+
+/* Motivos de atenção */
+.motivo { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 10px; margin: 1px 2px 1px 0; white-space: nowrap; }
+.motivo-baixo_desempenho { background: #ffebee; color: var(--dir-bad); }
+.motivo-inativo { background: #fff3e0; color: var(--dir-warn); }
+.motivo-nunca_praticou { background: #eceff1; color: #546e7a; }
+
+.spinning { display: inline-block; animation: dirspin 1s linear infinite; }
+@keyframes dirspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
